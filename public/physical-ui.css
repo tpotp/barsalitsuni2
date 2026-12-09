@@ -1,0 +1,428 @@
+/*
+ * Barsalitsuni · Physical UI v2
+ * Capas extruidas (grosor visible), resortes y transiciones con profundidad Z.
+ * Todo el movimiento lo dirige physical-ui.js; aquí solo el aspecto.
+ * Nada de esto se aplica a <video>, <canvas> ni <iframe> ni a sus contenedores.
+ */
+
+/* ---------- Capas ---------- */
+.pl {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+html.pl-on #app { transform-origin: 50% 0; will-change: transform; }
+
+/* Los resortes escriben `transform` cada frame: sin transiciones CSS de transform. */
+.pl:not(.pl-ext) {
+  transition-property: background-color, background, border-color, color, opacity, box-shadow !important;
+}
+
+/* Volumen físico: la extrusión vive en .pl-volume y sus caras translateZ. Aquí
+   solo queda la sombra exterior, que no intenta dibujar el grosor. */
+.pl-ext {
+  --gs: 0 16px 40px rgba(0, 0, 0, .40);
+  --gc: 0 0 0 0 transparent;
+  box-shadow:
+    var(--gs),
+    var(--gc),
+    inset 0 1px 0 rgba(255, 244, 215, .12) !important;
+  overflow: visible !important;
+  isolation: isolate;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: border-color .18s ease, filter .14s ease, opacity .14s ease, color .18s ease !important;
+}
+.pl-ext > :not(.pl-volume) { z-index: 2; }
+.mode-icon.pl-ext {
+  position: relative;
+  z-index: 8;
+  overflow: visible !important;
+}
+.pl-volume {
+  position: absolute;
+  inset: 0;
+  /* Queda detrás del contenido, incluido el texto anónimo de un <button>.
+     Con el host transparente, sus caras translateZ siguen formando el
+     volumen sin tapar las etiquetas. */
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.pl-face,
+.pl-depth-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* Cada corte del grosor lo posiciona physical-ui.js con la proyección del ojo. */
+.pl-depth-layer {
+  transform-origin: 50% 50%;
+  border: 1px solid rgba(255, 238, 190, .3);
+  box-sizing: border-box;
+}
+.btn.pl-ext { --gc: 0 0 22px rgba(0, 255, 170, .16); }
+.btn-gold.pl-ext, .btn-primary.pl-ext { --gc: 0 0 24px rgba(255, 150, 20, .24); }
+.btn-crimson.pl-ext, .btn-rec.pl-ext { --gc: 0 0 24px rgba(255, 0, 85, .26); }
+.btn-outline.pl-ext, .btn-ghost.pl-ext { --gc: 0 0 0 0 transparent; }
+.mode-card.drag.pl-ext { --gc: 0 0 0 3px rgba(201, 238, 99, .35); }
+.btn:disabled.pl-ext { --gc: 0 0 0 0 transparent; }
+
+/* ---------- Vistas ---------- */
+/* La entrada la hace PhysicalUI con WAAPI; se apaga la animación CSS antigua. */
+html.pl-on .view.active { animation: none; }
+
+/* Margen interior lateral/inferior para que el grosor de las capas no se recorte
+   en el contenedor con scroll (el layout externo no cambia: margen negativo = relleno). */
+html.pl-on .view {
+  margin-inline: -12px;
+  padding-inline: 12px;
+  margin-bottom: -14px;
+  padding-bottom: 18px;
+}
+html.pl-on #view-start { overflow: visible; }
+html.pl-on #app { overflow: visible; }
+
+/* La pantalla sigue siendo el escenario; no se dibuja un marco que corte los
+   cantos de las capas ni el fondo del afiche en escritorios anchos. */
+@media (min-width: 900px) {
+  html.pl-on #app { border-inline: 0 !important; }
+}
+
+/* Vista saliente: queda congelada en su sitio mientras vuela hacia atrás. */
+.view.pl-leaving {
+  display: flex !important;
+  position: absolute;
+  margin: 0 !important;
+  pointer-events: none;
+  z-index: 3;
+  animation: none !important;
+}
+
+/* ---------- Fondo con parallax ---------- */
+.pl-bg {
+  position: fixed;
+  inset: -190px;   /* holgura para el desplazamiento máximo del escenario lejano */
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  background-color: #090806 !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+html.pl-bg-on body::before { display: none !important; }
+/* El afiche también vive en el fondo del documento: si el parallax aún no
+   ha pintado o el viewport deja un borde, nunca aparece una franja negra. */
+html.pl-bg-on,
+html.pl-bg-on body {
+  background-color: #090806 !important;
+  background-image: url('assets/barsalitsuni-poster.webp') !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+html.pl-bg-on #app { position: relative; z-index: 1; }
+
+/* ---------- Velo del cambio de página (sin backdrop-filter: nunca sobre el canvas) ---------- */
+.pl-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(201, 238, 99, .10), transparent 30%),
+    linear-gradient(160deg, #120c08, #050403);
+  transition: opacity .5s ease;
+}
+.pl-veil.on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-veil { display: none; }
+  .pl, .pl-ext { transform: none !important; }
+}
+
+/* Mantener la portada completa dentro de un viewport móvil corto. */
+#view-start { padding-top: clamp(22px, 6vh, 72px) !important; }
+
+@media (max-height: 800px) {
+  #view-start { gap: 10px; }
+  #view-start .hero { gap: 3px; }
+  #view-start .kitty { width: 92px; height: 92px; margin: 4px auto 6px; }
+  #view-start .modes { gap: 8px; }
+  #view-start .mode-card { gap: 10px; padding: 13px 14px; min-height: 106px !important; }
+  #view-start .mode-icon { width: 50px; height: 50px; font-size: 1.35rem; }
+  #view-start .mode-text { gap: 3px; }
+  #view-start .mode-text strong { font-size: 1.08rem; }
+  #view-start .mode-text > span { font-size: .74rem; line-height: 1.3; }
+  #view-start .mode-tags { gap: 3px; margin-top: 1px; }
+  #view-start .mode-tags i { padding: 2px 6px; }
+  #view-start .steps { gap: 5px; }
+  #view-start .steps div { gap: 4px; padding: 7px 3px; }
+  #view-start .foot { padding: 2px 0; }
+}
+
+/* Holgura entre el icono (la capa más cercana) y el texto: con la paralaje máxima el icono
+   se desplaza respecto de la tarjeta y nunca debe tapar la etiqueta. */
+html.pl-on .mode-card .mode-text { padding-left: 8px; }
+
+/* ======================================================================
+   VIDRIO 3D — Canvas Three.js a pantalla completa sin cortes
+   ====================================================================== */
+
+/* Canvas de Three.js — cubre todo el viewport para que el volumen 3D nunca se corte */
+#glassCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 5 !important;
+}
+
+/* El contenedor .modes y sus botones permanecen sobre el canvas para capturar toques */
+.modes {
+  position: relative;
+  z-index: 6 !important;
+  margin-bottom: 24px !important;
+}
+
+/* Los pasos inferiores (Elige tu material, etc.) quedan claramente debajo sin ser tapados */
+#view-start .steps {
+  position: relative;
+  z-index: 7 !important;
+  margin-top: 16px !important;
+}
+
+/* ======================================================================
+   VIDRIO 3D vs MENÚ FALLBACK (para navegadores sin soporte 3D / WebGL)
+   ====================================================================== */
+
+/* 1. MODO 3D ACTIVO:
+   Solo cuando Three.js y WebGL inicializan correctamente (clase .has-glass-3d),
+   las tarjetas DOM se vuelven invisibles porque el 3D en #glassCanvas dibuja el diseño completo. */
+html.has-glass-3d .mode-card {
+  position: relative;
+  min-height: 106px !important;
+  opacity: 0 !important;
+  pointer-events: auto !important;
+}
+
+/* El canvas 3D solo debe mostrarse cuando la vista inicial (view-start) está activa */
+html.has-glass-3d #glassCanvas {
+  display: block;
+}
+
+#glassCanvas[data-hidden="true"],
+#glassCanvas.pl-hidden,
+body:not(:has(#view-start.active)) #glassCanvas {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 2. MENÚ FALLBACK:
+   Para navegadores que no soportan WebGL / 3D o cuando falla la inicialización:
+   Aparece un menú sencillo, moderno, funcional y estéticamente impecable. */
+html:not(.has-glass-3d) #glassCanvas,
+html.no-webgl #glassCanvas {
+  display: none !important;
+}
+
+html:not(.has-glass-3d) .mode-card,
+html.no-webgl .mode-card {
+  position: relative;
+  min-height: 106px !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  display: grid !important;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform .22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .22s ease, border-color .22s ease, filter .22s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html:not(.has-glass-3d) .mode-card:hover,
+html.no-webgl .mode-card:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+html:not(.has-glass-3d) .mode-card:active,
+html.no-webgl .mode-card:active {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.95);
+}
+
+/* Estilos específicos y pulidos para cada tarjeta en el menú fallback */
+html:not(.has-glass-3d) .mode-card.mode-vid,
+html.no-webgl .mode-card.mode-vid {
+  background: linear-gradient(135deg, rgba(16, 28, 20, 0.88) 0%, rgba(8, 14, 10, 0.95) 100%) !important;
+  border: 1px solid rgba(184, 246, 109, 0.38) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(184, 246, 109, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+html:not(.has-glass-3d) .mode-card.mode-vid:hover,
+html.no-webgl .mode-card.mode-vid:hover {
+  border-color: rgba(184, 246, 109, 0.75) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 32px rgba(184, 246, 109, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+html:not(.has-glass-3d) .mode-card.mode-live,
+html.no-webgl .mode-card.mode-live {
+  background: linear-gradient(135deg, rgba(32, 14, 18, 0.88) 0%, rgba(14, 7, 9, 0.95) 100%) !important;
+  border: 1px solid rgba(255, 68, 88, 0.38) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 68, 88, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+html:not(.has-glass-3d) .mode-card.mode-live:hover,
+html.no-webgl .mode-card.mode-live:hover {
+  border-color: rgba(255, 68, 88, 0.75) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 32px rgba(255, 68, 88, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Tipografía y elementos internos del menú fallback */
+.mode-card .mode-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform .2s ease;
+}
+
+.mode-card:hover .mode-icon {
+  transform: scale(1.05);
+}
+
+.mode-card.mode-vid .mode-icon {
+  background: rgba(184, 246, 109, 0.12);
+  border: 1px solid rgba(184, 246, 109, 0.35);
+  color: #b8f66d;
+}
+
+.mode-card.mode-live .mode-icon {
+  background: rgba(255, 68, 88, 0.12);
+  border: 1px solid rgba(255, 68, 88, 0.35);
+  color: #ff6a78;
+}
+
+.mode-icon-svg {
+  display: block;
+}
+
+.mode-card .mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mode-card .mode-text strong {
+  font-family: var(--font-display, 'Fraunces', serif);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.mode-card .mode-text > span {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: rgba(235, 230, 220, 0.75);
+}
+
+.mode-card .mode-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.mode-card .mode-tags i {
+  font-style: normal;
+  font-family: var(--font-tech, 'Orbitron', monospace);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.mode-card.mode-vid .mode-tags i {
+  background: rgba(184, 246, 109, 0.12);
+  color: #b8f66d;
+  border: 1px solid rgba(184, 246, 109, 0.3);
+}
+
+.mode-card.mode-live .mode-tags i {
+  background: rgba(255, 68, 88, 0.12);
+  color: #ff8d99;
+  border: 1px solid rgba(255, 68, 88, 0.3);
+}
+
+.mode-card .mode-go {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+
+.mode-card:hover .mode-go {
+  transform: translate(2px, -2px);
+}
+
+.mode-card.mode-vid .mode-go { color: #b8f66d; }
+.mode-card.mode-live .mode-go { color: #ff6a78; }
+
+.mode-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mode-ribbon {
+  position: absolute;
+  top: 13px;
+  right: -28px;
+  transform: rotate(38deg);
+  background: linear-gradient(90deg, #ffe29a 0%, #ffc038 50%, #ffa500 100%);
+  color: #2b1700;
+  font-family: var(--font-tech, 'Orbitron', monospace);
+  font-size: 0.55rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 3px 30px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Fallback con prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  #glassCanvas { display: none !important; }
+  .mode-card {
+    opacity: 1 !important;
+    background: rgba(14, 19, 14, .88) !important;
+    border: 1px solid rgba(220, 190, 132, .3) !important;
+    transform: none !important;
+  }
+}

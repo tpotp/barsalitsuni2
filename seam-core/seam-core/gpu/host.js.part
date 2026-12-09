@@ -1,0 +1,320 @@
+  // ---- WebGPU batch engine (optional, async) ---------------------------------
+  // One workgroup per frame; many frames per submit. Integer-only math, so the
+  // output is byte-identical to the CPU pipelines above. Everything is lazy:
+  // nothing touches navigator.gpu until initGpu() / applyToSizeBatch() asks.
+  // Any failure (no adapter, shader/driver bug caught by the self-test, OOM,
+  // device lost) falls back to the CPU path for that batch, same output.
+  // The shader source below is generated from gpu/seam.wgsl by `node build-gpu.js`.
+  var WGSL_SRC = "";  // @@wgsl
+
+  var GPU_STATE_WORDS = 16;
+  var gpu = null;                 // { device, pipeline, maxBinding, bufs }
+  var gpuInitPromise = null;
+  var gpuDisabled = false;
+  var gpuFailures = 0;
+  var lastGpuError = null;
+  var gpuPolicy = { enabled: true, minFrames: 4, minPixels: 150000, minSeams: 4 };
+
+  function gpuEngineName() { return (gpu && !gpuDisabled) ? 'webgpu' : null; }
+
+  function gpuFail(err) {
+    lastGpuError = err;
+    gpuFailures++;
+    if (gpuFailures >= 2) gpuDisabled = true;
+  }
+
+  function initGpu() {
+    if (gpuInitPromise) return gpuInitPromise;
+    gpuInitPromise = new Promise(function (resolve) {
+      var nav = (typeof navigator !== 'undefined') ? navigator : null;
+      if (!nav || !nav.gpu || typeof Promise === 'undefined' || !WGSL_SRC) {
+        lastGpuError = new Error('WebGPU not available');
+        resolve(false);
+        return;
+      }
+      nav.gpu.requestAdapter().then(function (adapter) {
+        if (!adapter) throw new Error('no WebGPU adapter');
+        var req = { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
+                    maxBufferSize: adapter.limits.maxBufferSize };
+        return adapter.requestDevice({ requiredLimits: req }).catch(function () { return adapter.requestDevice(); });
+      }).then(function (device) {
+        var minNeeded = { maxComputeInvocationsPerWorkgroup: 256, maxComputeWorkgroupSizeX: 256, maxStorageBuffersPerShaderStage: 5 };
+        for (var k in minNeeded) if (device.limits[k] < minNeeded[k]) throw new Error('WebGPU limit too low: ' + k);
+        device.lost.then(function (info) { lastGpuError = new Error('GPU device lost: ' + (info && info.message)); gpuDisabled = true; gpu = null; });
+        device.pushErrorScope('validation');
+        var module = device.createShaderModule({ code: WGSL_SRC });
+        var pipeline = device.createComputePipeline({ layout: 'auto', compute: { module: module, entryPoint: 'main' } });
+        return device.popErrorScope().then(function (err) {
+          if (err) throw new Error('WGSL/pipeline error: ' + err.message);
+          var params = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+          gpu = { device: device, pipeline: pipeline, params: params, maxBinding: device.limits.maxStorageBufferBindingSize, bufs: null };
+          return gpuSelfTest();
+        });
+      }).then(function (ok) {
+        if (!ok) { gpuDisabled = true; lastGpuError = lastGpuError || new Error('GPU self-test failed'); }
+        resolve(!!ok && !gpuDisabled);
+      }, function (e) { lastGpuError = e; gpuDisabled = true; resolve(false); });
+    });
+    return gpuInitPromise;
+  }
+
+  // Smallest buffers that fit the batch; reused and grown across calls.
+  function ensureGpuBuffers(n, cap, maxLen) {
+    var d = gpu.device;
+    var need = { rgba: n * 3 * cap * 4, lum: n * 2 * cap * 4, cost: n * cap * 4, seam: n * maxLen * 4, st: n * GPU_STATE_WORDS * 4 };
+    var b = gpu.bufs;
+    if (b && b.rgbaSize >= need.rgba && b.lumSize >= need.lum && b.costSize >= need.cost && b.seamSize >= need.seam && b.stSize >= need.st) return b;
+    if (b) { b.rgba.destroy(); b.lum.destroy(); b.cost.destroy(); b.seam.destroy(); b.st.destroy(); }
+    var U = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST;
+    b = {
+      rgbaSize: need.rgba, lumSize: need.lum, costSize: need.cost, seamSize: need.seam, stSize: need.st,
+      rgba: d.createBuffer({ size: need.rgba, usage: U }),
+      lum: d.createBuffer({ size: need.lum, usage: U }),
+      cost: d.createBuffer({ size: need.cost, usage: U }),
+      seam: d.createBuffer({ size: need.seam, usage: U }),
+      st: d.createBuffer({ size: need.st, usage: U })
+    };
+    b.bindGroup = d.createBindGroup({
+      layout: gpu.pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: gpu.params } },
+        { binding: 1, resource: { buffer: b.st } },
+        { binding: 2, resource: { buffer: b.rgba } },
+        { binding: 3, resource: { buffer: b.lum } },
+        { binding: 4, resource: { buffer: b.cost } },
+        { binding: 5, resource: { buffer: b.seam } }
+      ]
+    });
+    gpu.bufs = b;
+    return b;
+  }
+
+  // items: [{ data, w, h, tw, th }], every target != size and all dims >= 1.
+  // Resolves to [{ pixels, w, h }] in the same order, or rejects (caller falls back).
+  function gpuRun(items, stepsPerDispatch, syncEvery) {
+    var dev = gpu.device, n = items.length, i, it;
+    var cap = 0, maxLen = 0, maxIter = 0, outBytes = 0;
+    for (i = 0; i < n; i++) {
+      it = items[i];
+      var mw = Math.max(it.w, it.tw), mh = Math.max(it.h, it.th);
+      cap = Math.max(cap, mw * mh);
+      maxLen = Math.max(maxLen, mw, mh);
+      maxIter = Math.max(maxIter, Math.abs(it.tw - it.w) + Math.abs(it.th - it.h) + 7);
+      outBytes += it.tw * it.th * 4;
+    }
+    var scopes = 0;
+    function popScopes() {
+      var p = Promise.resolve(null);
+      while (scopes > 0) { scopes--; p = p.then(function () { return dev.popErrorScope(); }); }
+      return p;
+    }
+    var staging = null;
+    try {
+      dev.pushErrorScope('validation'); scopes++;
+      dev.pushErrorScope('out-of-memory'); scopes++;
+      var b = ensureGpuBuffers(n, cap, maxLen);
+      var st = new Uint32Array(n * GPU_STATE_WORDS);
+      for (i = 0; i < n; i++) {
+        it = items[i];
+        var o = i * GPU_STATE_WORDS;
+        st[o] = it.w; st[o + 1] = it.h; st[o + 6] = it.tw; st[o + 7] = it.th; st[o + 8] = it.w; st[o + 9] = it.h;
+        dev.queue.writeBuffer(b.rgba, i * 3 * cap * 4, it.data, 0, it.w * it.h * 4);
+      }
+      dev.queue.writeBuffer(b.st, 0, st);
+      dev.queue.writeBuffer(gpu.params, 0, new Uint32Array([cap, maxLen, stepsPerDispatch, n]));
+    } catch (e) {
+      return popScopes().then(function () { throw e; }, function () { throw e; });
+    }
+
+    var dispatches = Math.ceil(maxIter / stepsPerDispatch), done = 0;
+    function submitSome() {
+      var k = Math.min(syncEvery, dispatches - done);
+      for (var j = 0; j < k; j++) {
+        var enc = dev.createCommandEncoder();
+        var pass = enc.beginComputePass();
+        pass.setPipeline(gpu.pipeline);
+        pass.setBindGroup(0, gpu.bufs.bindGroup);
+        pass.dispatchWorkgroups(n);
+        pass.end();
+        dev.queue.submit([enc.finish()]);
+      }
+      done += k;
+      return dev.queue.onSubmittedWorkDone().then(function () { if (done < dispatches) return submitSome(); });
+    }
+
+    var offs = [];
+    return submitSome().then(function () {
+      staging = dev.createBuffer({ size: outBytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+      var enc = dev.createCommandEncoder(), off = 0;
+      for (var q = 0; q < n; q++) {
+        var len = items[q].tw * items[q].th * 4;
+        enc.copyBufferToBuffer(gpu.bufs.rgba, (q * 3 + 2) * cap * 4, staging, off, len);
+        offs.push(off); off += len;
+      }
+      dev.queue.submit([enc.finish()]);
+      return staging.mapAsync(GPUMapMode.READ);
+    }).then(function () {
+      var mapped = staging.getMappedRange(), out = [];
+      for (var q = 0; q < n; q++) {
+        var t = items[q];
+        out.push({ pixels: new Uint8ClampedArray(mapped.slice(offs[q], offs[q] + t.tw * t.th * 4)), w: t.tw, h: t.th });
+      }
+      staging.unmap(); staging.destroy(); staging = null;
+      var errs = [];
+      var p = Promise.resolve();
+      var count = scopes; scopes = 0;
+      for (var s = 0; s < count; s++) p = p.then(function () { return dev.popErrorScope(); }).then(function (e) { if (e) errs.push(e); });
+      return p.then(function () {
+        if (errs.length) throw new Error('WebGPU error: ' + errs[0].message);
+        return out;
+      });
+    }).catch(function (e) {
+      if (staging) { try { staging.destroy(); } catch (x) {} }
+      return popScopes().then(function () { throw e; }, function () { throw e; });
+    });
+  }
+
+  function gpuSelfTest() {
+    var rnd = 12345;
+    function r() { rnd = (Math.imul(rnd, 1664525) + 1013904223) >>> 0; return rnd >>> 8; }
+    function frame(w, h, tie) {
+      var d = new Uint8ClampedArray(w * h * 4);
+      for (var i = 0; i < d.length; i++) d[i] = tie ? ((r() & 3) === 0 ? 255 : 0) : (r() & 255);
+      return d;
+    }
+    var cases = [[17, 9, 11, 9, 0], [13, 11, 16, 15, 0], [9, 14, 9, 8, 1], [20, 20, 12, 25, 0], [1, 6, 4, 3, 1], [8, 1, 3, 4, 0]];
+    var items = cases.map(function (c) { return { data: frame(c[0], c[1], c[4]), w: c[0], h: c[1], tw: c[2], th: c[3] }; });
+    return gpuRun(items, 8, 4).then(function (res) {
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var ref = jsApplyToSize(new Uint8ClampedArray(it.data), it.w, it.h, it.tw, it.th);
+        var g = res[i];
+        if (g.w !== ref.w || g.h !== ref.h || g.pixels.length !== ref.pixels.length) return false;
+        for (var k = 0; k < g.pixels.length; k++) if (g.pixels[k] !== ref.pixels[k]) return false;
+      }
+      return true;
+    }, function (e) { lastGpuError = e; return false; });
+  }
+
+  function validItem(it) {
+    return it && it.data && it.width >= 1 && it.height >= 1 && it.targetWidth >= 1 && it.targetHeight >= 1 &&
+      it.width === (it.width | 0) && it.height === (it.height | 0) &&
+      it.targetWidth === (it.targetWidth | 0) && it.targetHeight === (it.targetHeight | 0);
+  }
+
+  // items: [{ data, width, height, targetWidth, targetHeight }] -> Promise<[{ pixels, w, h }]>
+  // opts: { engine: 'auto'|'gpu'|'cpu', maxBatch: 16, memoryBudget: 256 MiB,
+  //         stepsPerDispatch: 8, syncEvery: 4, onProgress(done, total) }
+  // 'auto' picks the GPU only when the batch is big enough to pay for its latency.
+  function applyToSizeBatch(items, opts) {
+    opts = opts || {};
+    var engine = opts.engine || 'auto';
+    var total = items.length, results = new Array(total), finished = 0;
+    var stats = { gpu: 0, cpu: 0 };
+    function progress() { if (opts.onProgress) opts.onProgress(finished, total); }
+    function cpuOne(i) {
+      var it = items[i];
+      results[i] = applyToSize(it.data, it.width, it.height, it.targetWidth, it.targetHeight);
+      stats.cpu++; finished++;
+    }
+
+    var cand = [], rest = [], pixels = 0, seams = 0;
+    items.forEach(function (it, i) {
+      if (it && it.targetWidth === it.width && it.targetHeight === it.height) { results[i] = { pixels: it.data, w: it.width, h: it.height }; finished++; }
+      else if (validItem(it)) { cand.push(i); pixels += it.width * it.height; seams += Math.abs(it.targetWidth - it.width) + Math.abs(it.targetHeight - it.height); }
+      else rest.push(i);
+    });
+
+    var wantGpu = engine === 'gpu' ||
+      (engine === 'auto' && gpuPolicy.enabled && !gpuDisabled && cand.length >= gpuPolicy.minFrames &&
+       pixels / Math.max(1, cand.length) >= gpuPolicy.minPixels && seams / Math.max(1, cand.length) >= gpuPolicy.minSeams);
+
+    function finish() {
+      var kinds = (stats.gpu ? 1 : 0) + (stats.cpu ? 1 : 0);
+      results.engines = stats;
+      results.engine = kinds === 2 ? 'mixed' : (stats.gpu ? 'webgpu' : 'cpu');
+      return results;
+    }
+    function cpuAll(list) { list.forEach(cpuOne); progress(); }
+
+    if (!wantGpu || engine === 'cpu') { cpuAll(cand.concat(rest)); return Promise.resolve(finish()); }
+    rest.forEach(cpuOne);
+
+    return initGpu().then(function (ok) {
+      if (!ok || gpuDisabled) { cpuAll(cand); return finish(); }
+      var budget = opts.memoryBudget || (256 * 1024 * 1024);
+      var maxBatch = opts.maxBatch || 16;
+      var steps = Math.max(1, opts.stepsPerDispatch || 8), syncEvery = Math.max(1, opts.syncEvery || 4);
+
+      // group by input size, then chunk by memory budget
+      var groups = {}, chunks = [];
+      cand.forEach(function (i) { var it = items[i], k = it.width + 'x' + it.height; (groups[k] = groups[k] || []).push(i); });
+      Object.keys(groups).forEach(function (k) {
+        var list = groups[k], pos = 0;
+        while (pos < list.length) {
+          var take = 0, cap = 0, maxLen = 0;
+          while (pos + take < list.length && take < maxBatch) {
+            var it = items[list[pos + take]];
+            var mw = Math.max(it.width, it.targetWidth), mh = Math.max(it.height, it.targetHeight);
+            var c2 = Math.max(cap, mw * mh), l2 = Math.max(maxLen, mw, mh);
+            var n2 = take + 1;
+            if (n2 * (24 * c2 + 4 * l2 + 64) > budget || n2 * 12 * c2 > gpu.maxBinding) break;
+            cap = c2; maxLen = l2; take = n2;
+          }
+          if (take === 0) { cpuOne(list[pos]); pos++; continue; }   // frame too big for the budget
+          chunks.push(list.slice(pos, pos + take));
+          pos += take;
+        }
+      });
+
+      var chain = Promise.resolve();
+      chunks.forEach(function (idxs) {
+        chain = chain.then(function () {
+          if (gpuDisabled) { idxs.forEach(cpuOne); progress(); return; }
+          var batch = idxs.map(function (i) { var it = items[i]; return { data: it.data, w: it.width, h: it.height, tw: it.targetWidth, th: it.targetHeight }; });
+          return gpuRun(batch, steps, syncEvery).then(function (res) {
+            gpuFailures = 0;
+            idxs.forEach(function (i, j) { results[i] = res[j]; stats.gpu++; finished++; });
+            progress();
+          }, function (e) {
+            gpuFail(e);
+            idxs.forEach(cpuOne); progress();
+          });
+        });
+      });
+      return chain.then(finish);
+    });
+  }
+
+  // Times CPU vs GPU on synthetic noise frames of YOUR size on THIS device, checks
+  // the outputs are identical, and turns the 'auto' policy off if the GPU doesn't win.
+  function calibrateGpu(width, height, seamsPerAxis, frames) {
+    frames = frames || 8; seamsPerAxis = seamsPerAxis || 40;
+    var items = [], i;
+    for (i = 0; i < frames; i++) {
+      var d = new Uint8ClampedArray(width * height * 4);
+      for (var k = 0; k < d.length; k++) d[k] = (Math.imul(k + i * 7919, 2654435761) >>> 13) & 255;
+      items.push({ data: d, width: width, height: height, targetWidth: width - seamsPerAxis, targetHeight: height - (seamsPerAxis >> 1) });
+    }
+    var now = (typeof performance !== 'undefined' && performance.now) ? function () { return performance.now(); } : Date.now;
+    return initGpu().then(function (ok) {
+      if (!ok) return { useGpu: false, reason: String(lastGpuError && lastGpuError.message || 'gpu unavailable') };
+      var t0 = now(), cpu = items.map(function (it) { return applyToSize(new Uint8ClampedArray(it.data), it.width, it.height, it.targetWidth, it.targetHeight); });
+      var cpuMs = now() - t0;
+      return applyToSizeBatch(items.slice(0, 1), { engine: 'gpu' }).then(function () {   // warm-up (allocations, pipeline)
+        var t1 = now();
+        return applyToSizeBatch(items, { engine: 'gpu' }).then(function (res) {
+          var gpuMs = now() - t1, same = res.engine === 'webgpu';
+          for (var q = 0; q < frames && same; q++) {
+            if (res[q].w !== cpu[q].w || res[q].h !== cpu[q].h) { same = false; break; }
+            for (var p = 0; p < res[q].pixels.length; p++) if (res[q].pixels[p] !== cpu[q].pixels[p]) { same = false; break; }
+          }
+          var speedup = cpuMs / gpuMs;
+          if (!same) gpuDisabled = true;
+          gpuPolicy.enabled = same && speedup >= 1.2;
+          return { cpuMs: cpuMs, gpuMs: gpuMs, speedup: speedup, identical: same, useGpu: gpuPolicy.enabled, frames: frames };
+        });
+      });
+    });
+  }
+

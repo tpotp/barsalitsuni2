@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+    <link rel="canonical" href="https://barsalitsuni.pudupower.com/">
+    <link rel="alternate" hreflang="es-CL" href="https://barsalitsuni.pudupower.com/">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/barsalitsuni-icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/barsalitsuni-icon-192.png">
+    <link rel="preload" as="image" href="/assets/barsalitsuni-logo.webp" type="image/webp" fetchpriority="high">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:site_name" content="Barsalitsuni Video Generator">
+    <meta property="og:title" content="Barsalitsuni Video Generator | Videos verticales audio-reactivos">
+    <meta property="og:description" content="Convierte tus videos en una experiencia vertical audio-reactiva con seam carving, directamente en tu navegador.">
+    <meta property="og:url" content="https://barsalitsuni.pudupower.com/">
+    <meta property="og:image" content="https://barsalitsuni.pudupower.com/assets/barsalitsuni-poster.jpg">
+    <meta property="og:image:alt" content="Afiche de Barsalitsuni Video Generator y The Power of the Pudu">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Barsalitsuni Video Generator">
+    <meta name="twitter:description" content="Crea videos verticales audio-reactivos con seam carving en tu navegador.">
+    <meta name="twitter:image" content="https://barsalitsuni.pudupower.com/assets/barsalitsuni-poster.jpg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://barsalitsuni.pudupower.com/#application",
+          "name": "Barsalitsuni Video Generator",
+          "url": "https://barsalitsuni.pudupower.com/",
+          "description": "Herramienta web gratuita para crear videos verticales 9:16 con seam carving audio-reactivo.",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Web",
+          "browserRequirements": "Requiere un navegador moderno con WebAssembly.",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "creator": { "@id": "https://barsalitsuni.pudupower.com/#organization" },
+          "featureList": [
+            "Seam carving audio-reactivo",
+            "Exportacion de video vertical 9:16",
+            "Procesamiento local en el navegador",
+            "Previsualizacion con camara y acelerometro"
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://barsalitsuni.pudupower.com/#organization",
+          "name": "The Power of the Pudu",
+          "url": "https://barsalitsuni.pudupower.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://barsalitsuni.pudupower.com/assets/barsalitsuni-logo.png"
+          }
+        }
+      ]
+    }
+    </script>
+    <title>Barsalitsuni Video Generator | Crea videos verticales con Seam Carving</title>
+    <meta name="description" content="Crea videos verticales 9:16 con seam carving audio-reactivo. Procesa tus videos en el navegador con Barsalitsuni Video Generator, de The Power of the Pudú.">
+    <meta name="theme-color" content="#0a0705">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+
+    <!-- Fuentes y librerías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Anti-parpadeo del inicio: los botones aparecen de una sola vez (fuente Fraunces y capas
+         de physical-ui listas). Tope duro de 2,2 s; el CSS tiene además un respaldo a los 3 s. -->
+    <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        root.classList.add('ui-pending');
+        var revealed = false;
+        var reveal = function () {
+          if (revealed) return;
+          revealed = true;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { root.classList.remove('ui-pending'); });
+          });
+        };
+        setTimeout(reveal, 2200);
+        var afterLoad = function () {
+          var started = Date.now();
+          var loads = [];
+          if (document.fonts && document.fonts.load) {
+            loads.push(document.fonts.load('800 20px Fraunces').catch(function () {}));
+            loads.push(document.fonts.load('900 20px Fraunces').catch(function () {}));
+          }
+          Promise.all(loads).then(function () {
+            (function wait() {
+              var layersReady = !!document.querySelector('.mode-card .pl-volume');
+              if (layersReady || Date.now() - started > 600) return reveal();
+              requestAnimationFrame(wait);
+            })();
+          });
+        };
+        if (document.readyState === 'complete') afterLoad();
+        else window.addEventListener('load', afterLoad);
+      } catch (err) {
+        root.classList.remove('ui-pending');
+      }
+    })();
+    </script>
+    <script src="ffmpeg.min.js"></script>
+    <script src="seamCarvingCore.js?v=20261208v2"></script>
+    <script src="exportPool.js"></script>
+    <script src="audioprocessor.js?v=20261208v2"></script>
+
+    <style>
+        :root {
+            --neon-green: #00ffaa;
+            --neon-cyan: #00e5ff;
+            --pudu-gold: #ffb703;
+            --metal-crimson: #ff0055;
+            --bg-dark: #070b09;
+            --panel-bg: rgba(14, 23, 18, 0.94);
+            --card-border: rgba(0, 255, 170, 0.28);
+            --text-dim: #9aa8a0;
+            --font-metal: 'Cinzel', serif;
+            --font-tech: 'Orbitron', monospace;
+            --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 255, 170, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at 10% 90%, rgba(255, 0, 85, 0.08) 0%, transparent 50%),
+                linear-gradient(180deg, #070b09 0%, #030504 100%);
+            color: #ffffff;
+            font-family: var(--font-ui);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        #app {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+            padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom)) 14px;
+            position: relative;
+        }
+
+        /* HEADER BRANDING */
+        header {
+            text-align: center;
+            flex-shrink: 0;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .band-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 183, 3, 0.12);
+            border: 1px solid rgba(255, 183, 3, 0.45);
+            color: var(--pudu-gold);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-family: var(--font-tech);
+            margin-bottom: 4px;
+            box-shadow: 0 0 10px rgba(255, 183, 3, 0.2);
+        }
+
+        h1.app-title {
+            font-family: var(--font-metal);
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffffff 0%, var(--neon-green) 50%, var(--neon-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 16px rgba(0, 255, 170, 0.35);
+            margin: 0;
+            line-height: 1.15;
+        }
+
+        .app-subtitle {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            font-family: var(--font-tech);
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+
+        /* VISTAS */
+        .view {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            animation: fadeIn 0.22s ease-out;
+            padding-bottom: 6px;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TARJETAS Y CONTROLES */
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* DROP ZONE (VISTA INICIAL) */
+        .drop-zone {
+            border: 2px dashed rgba(0, 255, 170, 0.4);
+            border-radius: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 18px;
+            cursor: pointer;
+            background: rgba(0, 255, 170, 0.03);
+            transition: all 0.25s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drop-zone:hover, .drop-zone:active {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 170, 0.07);
+            box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);
+        }
+
+        .drop-zone .icon-hero {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 16px rgba(0, 255, 170, 0.5));
+            animation: floatGently 3s ease-in-out infinite;
+        }
+
+        @keyframes floatGently {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .clip-preview-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 183, 3, 0.3);
+            border-radius: 14px;
+            padding: 8px 12px;
+            margin-top: 12px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .clip-preview-card img {
+            width: 58px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--pudu-gold);
+            flex-shrink: 0;
+        }
+
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .pill {
+            font-size: 0.62rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #d1ddd6;
+            font-family: var(--font-tech);
+        }
+
+        /* CONTENEDOR DE VIDEO */
+        .video-box {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            min-height: 200px;
+            max-height: 38dvh;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        /* CÁMARA EN VIVO */
+        #view-camera {
+            position: relative;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .rec-tag {
+            background: rgba(255, 0, 85, 0.85);
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-tech);
+            letter-spacing: 1px;
+            box-shadow: 0 0 12px rgba(255, 0, 85, 0.6);
+            pointer-events: auto;
+        }
+
+        .rec-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+            animation: pulseRec 1s infinite;
+        }
+
+        @keyframes pulseRec {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.2; transform: scale(0.8); }
+        }
+
+        .vu-meter-bar {
+            height: 6px;
+            background: #111;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 6px;
+            border: 1px solid #333;
+        }
+
+        .vu-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-green), var(--pudu-gold), var(--metal-crimson));
+            transition: width 0.05s ease;
+        }
+
+        /* TRIMMER DUAL */
+        .trimmer-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .trimmer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .trimmer-label {
+            font-size: 0.68rem;
+            font-family: var(--font-tech);
+            color: var(--neon-green);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .trimmer-time {
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            color: var(--pudu-gold);
+            font-weight: 700;
+        }
+
+        .range-wrapper {
+            position: relative;
+            height: 48px;
+            background: #121815;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .range-track-highlight {
+            position: absolute;
+            height: 100%;
+            background: rgba(0, 255, 170, 0.2);
+            border-left: 2px solid var(--neon-green);
+            border-right: 2px solid var(--neon-green);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .dual-slider {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: none;
+            pointer-events: none;
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+            z-index: 2;
+        }
+
+        .dual-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            pointer-events: auto;
+            width: 24px;
+            height: 48px;
+            background: linear-gradient(180deg, var(--neon-green) 0%, #009966 100%);
+            border-radius: 6px;
+            cursor: ew-resize;
+            box-shadow: 0 0 10px rgba(0, 255, 170, 0.6);
+            border: 1px solid #ffffff;
+        }
+
+        .dual-slider::-moz-range-thumb {
+            pointer-events: auto;
+            width: 24px;
+            height: 48px;
+            background: linear-gradient(180deg, var(--neon-green) 0%, #009966 100%);
+            border-radius: 6px;
+            cursor: ew-resize;
+            box-shadow: 0 0 10px rgba(0, 255, 170, 0.6);
+            border: 1px solid #ffffff;
+        }
+
+        /* GRID DE AJUSTES */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .control-item {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+
+        .control-item label {
+            display: block;
+            font-size: 0.62rem;
+            color: var(--text-dim);
+            font-family: var(--font-tech);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 5px;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+        }
+
+        select {
+            background: #090e0b;
+            color: #fff;
+            border: 1px solid rgba(0, 255, 170, 0.3);
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 0.78rem;
+            font-family: var(--font-ui);
+            cursor: pointer;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--neon-green);
+            cursor: pointer;
+        }
+
+        .toggle-row span {
+            font-size: 0.72rem;
+            color: #ffffff;
+            font-family: var(--font-tech);
+        }
+
+        /* BOTONES */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00c988 100%);
+            color: #03140b;
+            border: none;
+            padding: 13px;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.82rem;
+            font-family: var(--font-tech);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 16px rgba(0, 255, 170, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover, .btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 255, 170, 0.5);
+        }
+
+        .btn:disabled {
+            background: #1c2621;
+            color: #556b60;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-full {
+            grid-column: span 2;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover, .btn-outline:active {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            background: rgba(0, 255, 170, 0.05);
+        }
+
+        .btn-crimson {
+            background: linear-gradient(135deg, var(--metal-crimson) 0%, #c40041 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(255, 0, 85, 0.35);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--pudu-gold) 0%, #e09900 100%);
+            color: #211500;
+            box-shadow: 0 4px 16px rgba(255, 183, 3, 0.35);
+        }
+
+        /* REPRODUCTOR OFICIAL DE YOUTUBE DURANTE EL PROCESAMIENTO */
+        #view-processing {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .youtube-player {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 16px;
+            background: #000;
+            margin: 0;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(201, 238, 99, 0.3);
+        }
+
+        .youtube-player-shell {
+            position: relative;
+            width: min(100%, 720px);
+            aspect-ratio: 16 / 9;
+            margin: 0 auto 16px;
+            border-radius: 16px;
+        }
+
+        .youtube-play-fallback {
+            display: none;
+            width: min(100%, 720px);
+            min-height: 42px;
+            margin: 0 auto 12px;
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(7, 8, 14, 0.86);
+            color: #fff;
+            font-family: var(--font-tech);
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .youtube-play-fallback.active {
+            display: block;
+        }
+
+        .youtube-play-prompt {
+            display: none;
+            width: min(100%, 720px);
+            margin: 0 auto 12px;
+            padding: 10px 12px;
+            border: 1px solid rgba(201, 238, 99, 0.65);
+            border-radius: 12px;
+            background: rgba(7, 8, 14, 0.88);
+            color: #f4ffbf;
+            font-family: var(--font-tech);
+            font-size: 0.76rem;
+            letter-spacing: .45px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, .42);
+            pointer-events: none;
+        }
+
+        .youtube-play-prompt.active { display: block; }
+
+        .long-render-warning {
+            margin: 0 0 12px;
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 183, 3, 0.55);
+            border-radius: 10px;
+            background: rgba(255, 183, 3, 0.1);
+            color: #ffd875;
+            font-family: var(--font-tech);
+            font-size: 0.68rem;
+            line-height: 1.35;
+            text-align: center;
+        }
+
+        .long-render-warning[hidden] {
+            display: none;
+        }
+
+        #processStatus {
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            color: var(--neon-cyan);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        progress {
+            width: 100%;
+            height: 10px;
+            accent-color: var(--neon-green);
+            border-radius: 10px;
+            background: #111a15;
+            border: 1px solid rgba(0, 255, 170, 0.3);
+            margin-bottom: 12px;
+        }
+
+        .keepalive-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 0.68rem;
+            color: #bbf2f9;
+            text-align: left;
+            margin-top: 10px;
+            max-width: 95%;
+        }
+
+        .keepalive-banner .shield-icon {
+            font-size: 1.4rem;
+            color: var(--neon-cyan);
+            flex-shrink: 0;
+        }
+
+        /* RESULT VIEW */
+        .share-tips {
+            background: rgba(255, 183, 3, 0.08);
+            border: 1px solid rgba(255, 183, 3, 0.3);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.7rem;
+            color: #fce4a6;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* NOTIFICACIÓN TOAST */
+        #toast {
+            position: fixed;
+            bottom: calc(20px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(7, 11, 9, 0.95);
+            border: 1px solid var(--neon-green);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-family: var(--font-tech);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 255, 170, 0.3);
+            transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 9999;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="physical-ui.css?v=22">
+</head>
+
+<body>
+
+    <div id="app">
+        <!-- 1. VISTA INICIAL: DOS FORMAS DE CREAR -->
+        <div id="view-start" class="view active">
+            <div class="hero">
+                <h1 class="brand"><img class="brand-logo" src="assets/barsalitsuni-logo.webp" alt="Barsalitsuni" width="2075" height="384" sizes="(min-width: 900px) 420px, 92vw" decoding="async" fetchpriority="high"></h1>
+                <div class="generator-label">Video Generator</div>
+                <div class="app-subtitle">Horizontal to Vertical 9:16 Converter · Licúa videos con tu voz o audio sin recortes</div>
+                <div class="kitty" aria-hidden="true">
+                    <img src="barsalitsuni_thumb_circle.jpg" alt="El gatito del final de Barsalitsuni" width="112" height="112">
+                </div>
+            </div>
+
+            <div class="modes">
+                <input type="file" id="videoInput" name="video" accept="video/*" aria-label="Seleccionar un video" hidden>
+                <button class="mode-card mode-vid" id="dropZone" type="button" aria-label="Cargar un video">
+                    <span class="mode-icon" aria-hidden="true">🎞️</span>
+                    <span class="mode-text">
+                        <strong>Subir videos</strong>
+                        <span>Sube un clip y crea tu versión Barsalitsuni offline.</span>
+                        <span class="mode-tags"><i>sin subir archivos</i><i>MP4</i></span>
+                    </span>
+                    <span class="mode-go" aria-hidden="true">↗</span>
+                </button>
+                <a class="mode-card mode-live" href="realtime.html">
+                    <span class="mode-icon" aria-hidden="true">📹</span>
+                    <span class="mode-text">
+                        <strong>Cámara</strong>
+                        <span>Preview vertical rápida y export re-renderizado en la calidad que elijas.</span>
+                        <span class="mode-tags"><i>preview baja</i><i>export 9:16</i></span>
+                    </span>
+                    <span class="mode-go" aria-hidden="true">↗</span>
+                    <span class="mode-clip" aria-hidden="true"><span class="mode-ribbon">EN VIVO</span></span>
+                </a>
+            </div>
+
+            <div class="steps" aria-label="Cómo funciona">
+                <div><b>1</b><span>Elige tu material</span></div>
+                <div><b>2</b><span>Siente el beat</span></div>
+                <div><b>3</b><span>Descarga el gatito</span></div>
+            </div>
+            <p class="foot">🐾 El gatito del final · The Power of the Pudú</p>
+        </div>
+
+        <!-- 2. VISTA CÁMARA EN VIVO -->
+        <div id="view-camera" class="view">
+            <div class="video-box" style="height: 380px; max-height: 55dvh;">
+                <video id="camLivePreview" autoplay muted playsinline webkit-playsinline></video>
+                <div class="camera-overlay">
+                    <div class="rec-tag" id="recBadge" style="display: none;">
+                        <span class="rec-dot"></span>
+                        <span id="recTimerText">00:00 / 00:10</span>
+                    </div>
+                    <button id="flipCamBtn" class="pill" style="pointer-events: auto; background: rgba(0,0,0,0.6); border-color: rgba(255,255,255,0.4); cursor: pointer;">
+                        🔄 Cambiar Cámara
+                    </button>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 10px 14px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.65rem; font-family: var(--font-tech); color: var(--neon-green);">
+                    <span>MICRÓFONO EN VIVO</span>
+                    <span id="vuLevelTxt">0%</span>
+                </div>
+                <div class="vu-meter-bar">
+                    <div id="vuMeterFill" class="vu-meter-fill"></div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-outline" id="cancelCamBtn">CANCELAR</button>
+                <button class="btn btn-crimson" id="recStartBtn">🔴 GRABAR (MAX 10S)</button>
+                <button class="btn btn-gold btn-full" id="recStopBtn" style="display: none;">⏹ DETENER Y USAR</button>
+            </div>
+        </div>
+
+        <!-- 3. VISTA EDICIÓN Y CONFIGURACIÓN AUDIO-REACTIVA -->
+        <div id="view-edit" class="view">
+            <div class="video-box">
+                <video id="trimPreview" loop playsinline webkit-playsinline></video>
+            </div>
+
+            <div class="trimmer-card">
+                <div class="trimmer-header">
+                    <span class="trimmer-label">✂️ RECORTAR SEGMENTO</span>
+                    <span id="timeDisplay" class="trimmer-time">0.0s - 4.0s (4.0s)</span>
+                </div>
+                <div class="range-wrapper">
+                    <div id="rangeHighlight" class="range-track-highlight"></div>
+                    <input type="range" id="startRange" class="dual-slider" step="0.1" value="0">
+                    <input type="range" id="endRange" class="dual-slider" step="0.1" value="0">
+                </div>
+            </div>
+
+            <div class="card" id="presetCard" style="border-color: var(--pudu-gold); background: rgba(255, 183, 3, 0.06);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-family: var(--font-tech); font-size: 0.68rem; color: var(--pudu-gold); letter-spacing: 1px;">⚡ PRESET RECOMENDADO</div>
+                        <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 2px;">Llamativo para RR.SS., calidad decente y render rápido</div>
+                    </div>
+                    <button class="btn btn-gold" id="applyViralPresetBtn" style="padding: 10px 14px; font-size: 0.72rem; white-space: nowrap;">🔥 USAR PRESET VIRAL</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="speedBadge" style="text-align: center; font-family: var(--font-tech); font-size: 0.7rem; color: var(--neon-green); margin-bottom: 10px; letter-spacing: 0.5px;">
+                    🟢 Velocidad estimada: Rápido
+                </div>
+                <div id="longRenderWarning" class="long-render-warning" role="status" aria-live="polite" hidden></div>
+                <div class="controls-grid">
+                    <div class="control-item">
+                        <label>Eje de Deformación</label>
+                        <select id="axisSelect">
+                            <option value="dual" selected>⚡ Barsalitsuni (ambos ejes)</option>
+                            <option value="vertical">↕️ Alto (Squish Vert)</option>
+                            <option value="horizontal">↔️ Ancho (Squish Horiz)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label>Polaridad del Audio</label>
+                        <select id="polaritySelect">
+                            <option value="positive" selected>🔥 Deforma con Beats</option>
+                            <option value="negative">❄️ Deforma en Silencio</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label>Respuesta Sonora</label>
+                        <select id="smoothSelect">
+                            <option value="smooth" selected>🌊 Líquido Ondulante</option>
+                            <option value="strobe">⚡ Glitch Strobe</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label>Fuerza: <span id="strengthVal" style="color:var(--neon-green)">165%</span></label>
+                        <input type="range" id="strengthRange" min="20" max="250" value="165" style="height:22px; accent-color:var(--neon-green);">
+                    </div>
+
+                    <div class="control-item">
+                        <label>Resolución</label>
+                        <select id="resSelect">
+                            <option value="360|640">Baja · 360p</option>
+                            <option value="480|854">Media · 480p</option>
+                            <option value="720|1280" selected>Alta calidad · 720p</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label>FPS Render</label>
+                        <select id="fpsSelect">
+                            <option value="24">24 FPS (Cinemático)</option>
+                            <option value="30" selected>30 FPS (Fluido)</option>
+                            <option value="60">60 FPS (Ultra)</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="toggle-row" style="margin-top: 4px; padding: 4px 6px;">
+                    <input type="checkbox" id="pitchShiftCheck">
+                    <span>🎸 Activar Pitch Shift Líquido en Audio</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-outline" id="backToStartBtn">ATRÁS</button>
+                <button class="btn" id="startRenderBtn">⚡ INICIAR GENERADOR</button>
+            </div>
+        </div>
+
+        <!-- 4. VISTA PROCESAMIENTO (VIDEO OFICIAL DE YOUTUBE) -->
+        <div id="view-processing" class="view">
+            <div class="youtube-player-shell">
+                <iframe
+                    id="barsalitsuniYoutube"
+                    class="youtube-player"
+                    title="Barsalitsuni (El Gatito del Final) · The Power of the Pudú"
+                    allow="autoplay; encrypted-media"
+                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <div class="youtube-play-prompt" id="barsalitsuniYoutubePrompt">Mientras se renderiza, conoce al gato barsalitsuni y su historia. Apreta play</div>
+            <button type="button" class="youtube-play-fallback" id="barsalitsuniYoutubeFallback">▶ TOCA PARA ACTIVAR SONIDO</button>
+
+            <div id="processStatus">Iniciando motor FFmpeg...</div>
+            <progress id="progressBar" value="0" max="100"></progress>
+            <div id="frameCounter" style="font-family: var(--font-tech); font-size: 0.72rem; color: var(--text-dim); margin-bottom: 8px;">0%</div>
+
+            <div class="keepalive-banner">
+                <div class="shield-icon">🛡️</div>
+                <div>
+                    <strong>REPRODUCCIÓN EN SEGUNDO PLANO:</strong> El video oficial y la sesión multimedia quedan activos al iniciar el render. Android puede mostrar sus controles en la notificación; si bloquea el autoplay sonoro, toca reproducir.
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. VISTA RESULTADO: PREVIEW + SHARE / DOWNLOAD -->
+        <div id="view-result" class="view">
+            <div class="video-box" style="height: 320px; max-height: 48dvh;">
+                <video id="finalVideo" controls loop playsinline webkit-playsinline></video>
+            </div>
+
+            <div class="card" style="padding: 12px;">
+                <div class="btn-group">
+                    <a id="downloadBtn" class="btn btn-gold" download="procesado por powerpudu.com.mp4">
+                        💾 DESCARGAR MP4
+                    </a>
+                    <button class="btn btn-full" id="nativeShareBtn">
+                        📲 COMPARTIR EN RR.SS.
+                    </button>
+                    <a class="btn btn-outline btn-full" href="https://open.spotify.com/search/The%20Power%20of%20the%20Pud%C3%BA" target="_blank" rel="noopener noreferrer">
+                        🎵 SPOTIFY PUDÚ
+                    </a>
+                    <button class="btn btn-outline btn-full" id="restartBtn" style="margin-top: 4px;">
+                        🔄 PROCESAR OTRO VIDEO
+                    </button>
+                </div>
+
+                <div class="share-tips">
+                    ✨ <strong>Tip:</strong> Puedes enviar el video por WhatsApp o compartirlo directamente a tus Stories o Reels de Instagram y TikTok.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toast" aria-live="polite">🔔 Mensaje</div>
+
+    <script>
+        /* ==========================================================
+           BARSALITSUNI VIDEO GENERATOR - CORE ENGINE
+           The Power of the Pudú • El Gatito del Final
+           ========================================================== */
+
+        // FFmpeg Initialization con resolución absoluta de origen
+        const { createFFmpeg } = FFmpeg;
+        const coreUrl = new URL('ffmpeg-core.js', window.location.href).href;
+        const singleThreadCoreUrl = 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js';
+        const needsSingleThreadFFmpeg = !window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined';
+        let activeCorePath = needsSingleThreadFFmpeg ? singleThreadCoreUrl : coreUrl;
+        let activeMainName = needsSingleThreadFFmpeg ? 'main' : 'proxy_main';
+        let ffmpeg = createFFmpeg({
+            log: true,
+            corePath: activeCorePath,
+            mainName: activeMainName
+        });
+
+        function createFFmpegInstance() {
+            return createFFmpeg({ log: true, corePath: activeCorePath, mainName: activeMainName });
+        }
+
+        async function ensureFFmpegLoaded() {
+            if (ffmpeg && ffmpeg.isLoaded()) return;
+            try {
+                processStatus.innerText = "Cargando motor FFmpeg...";
+                await ffmpeg.load();
+            } catch (err) {
+                console.warn("Fallo cargando FFmpeg local, activando CDN fallback...", err);
+                processStatus.innerText = "Reintentando motor FFmpeg (CDN)...";
+                activeCorePath = needsSingleThreadFFmpeg ? singleThreadCoreUrl : 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js';
+                activeMainName = needsSingleThreadFFmpeg ? 'main' : 'proxy_main';
+                ffmpeg = createFFmpegInstance();
+                await ffmpeg.load();
+            }
+        }
+
+        // El core single-thread que Firefox necesita solo admite UN comando por
+        // carga: el segundo run termina con exit(0) y deja el motor inutilizable.
+        // Antes de cada run se guarda el FS virtual, se descarga el WASM y se
+        // crea una instancia nueva con los mismos archivos. Así la cadena
+        // audio -> frames -> ensamblado final funciona sin tocar YouTube.
+        function snapshotFFmpegFS() {
+            const snapshot = [];
+            let entries = [];
+            try { entries = ffmpeg.FS('readdir', '/'); } catch (error) { return snapshot; }
+            for (const name of entries) {
+                if (!name || name === '.' || name === '..') continue;
+                try {
+                    const data = ffmpeg.FS('readFile', name);
+                    if (data && data.byteLength) snapshot.push({ name, data: new Uint8Array(data) });
+                } catch (error) {}
+            }
+            return snapshot;
+        }
+
+        async function reloadFFmpegEngine() {
+            const snapshot = snapshotFFmpegFS();
+            try { ffmpeg.exit(); } catch (error) {}
+            ffmpeg = createFFmpegInstance();
+            await ffmpeg.load();
+            for (const item of snapshot) {
+                try { ffmpeg.FS('writeFile', item.name, new Uint8Array(item.data)); } catch (error) {}
+            }
+        }
+
+        let ffmpegRunCount = 0;
+        async function runFFmpeg(...args) {
+            if (needsSingleThreadFFmpeg) {
+                await ensureFFmpegLoaded();
+                // La primera ejecución ya usa un motor recién cargado. Solo hay
+                // que recargar antes de los comandos siguientes.
+                if (ffmpegRunCount > 0) await reloadFFmpegEngine();
+            }
+            ffmpegRunCount++;
+            return await ffmpeg.run(...args);
+        }
+
+        // Variante para la sesión Worker. El core single-thread solo admite un
+        // comando por carga, así que se reinicia dentro del Worker antes de cada
+        // ejecución posterior, conservando únicamente los archivos necesarios.
+        let pipelineRunCount = 0;
+        async function runPipelineFFmpeg(session, keepNames, ...args) {
+            if (pipelineRunCount > 0) await session.reset(keepNames || []);
+            pipelineRunCount++;
+            return session.run(args);
+        }
+
+        // El ensamblado H.264 se hace en un Worker persistente. Los frames se
+        // envían uno a uno mientras se generan: así el hilo principal nunca
+        // tiene que releer miles de archivos del FS virtual de FFmpeg, que era
+        // lo que disparaba el aviso de "La página no responde" en videos largos.
+        // Sesión FFmpeg completa dentro de un Worker. Todo lo que antes se
+        // ejecutaba en el hilo principal (FS, copia del video y ffmpeg.run)
+        // pasa por aquí, así el navegador sigue respondiendo durante el render.
+        function createFFmpegWorkerSession() {
+            return new Promise((resolve, reject) => {
+                const worker = new Worker('ffmpegFinalWorker.js');
+                let nextId = 0;
+                const pending = new Map();
+                worker.onmessage = (event) => {
+                    const data = event.data || {};
+                    const request = pending.get(data.id);
+                    if (!request) return;
+                    pending.delete(data.id);
+                    if (data.type === 'error') request.reject(new Error(data.error || 'Falló el motor FFmpeg.'));
+                    else request.resolve(data);
+                };
+                worker.onerror = (event) => {
+                    const error = new Error((event && event.message) || 'Falló el worker de FFmpeg.');
+                    pending.forEach(request => request.reject(error));
+                    pending.clear();
+                };
+                const send = (type, payload, transfer) => new Promise((resolveSend, rejectSend) => {
+                    const id = ++nextId;
+                    pending.set(id, { resolve: resolveSend, reject: rejectSend });
+                    worker.postMessage(Object.assign({ type, id }, payload || {}), transfer || []);
+                });
+                const copyBytes = (bytes) => {
+                    const source = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : new Uint8Array(bytes);
+                    return new Uint8Array(source);
+                };
+                send('init', { corePath: activeCorePath, mainName: activeMainName })
+                    .then(() => resolve({
+                        sendFile: (name, buffer) => {
+                            const copy = copyBytes(buffer);
+                            return send('writeFile', { name, buffer: copy.buffer }, [copy.buffer]);
+                        },
+                        writeFile: (name, bytes) => {
+                            const copy = copyBytes(bytes);
+                            return send('writeFile', { name, buffer: copy.buffer }, [copy.buffer]);
+                        },
+                        beginWrite: (name, size) => send('beginWrite', { name, size }),
+                        writeChunk: (bytes) => {
+                            const copy = copyBytes(bytes);
+                            return send('writeChunk', { buffer: copy.buffer }, [copy.buffer]);
+                        },
+                        endWrite: () => send('endWrite'),
+                        readFile: async (name) => {
+                            const data = await send('readFile', { name });
+                            return new Uint8Array(data.buffer);
+                        },
+                        readdir: async (path) => {
+                            const data = await send('readdir', { path: path || '/' });
+                            return data.names || [];
+                        },
+                        stat: async (name) => {
+                            const data = await send('stat', { name });
+                            return { size: data.size || 0 };
+                        },
+                        unlink: (name) => send('unlink', { name }),
+                        reset: (keepNames) => send('reset', { keepNames: keepNames || [] }),
+                        run: async (args, outputName) => {
+                            const data = await send('run', { args, outputName });
+                            return data.buffer ? new Uint8Array(data.buffer) : data;
+                        },
+                        close: () => { worker.terminate(); pending.clear(); }
+                    }))
+                    .catch(reject);
+            });
+        }
+
+        function createFinalAssemblyWorker() {
+            return createFFmpegWorkerSession();
+        }
+
+        // ffmpeg.wasm core 0.11 no incluye decodificadores AV1 ni HEVC. Si se
+        // intenta decodificar uno de esos códecs el core muere con exit(1) sin
+        // emitir FFMPEG_END, y el motor queda marcado como ocupado para
+        // siempre ("ffmpeg.wasm can only run one command at a time"). Por eso
+        // se detecta el códec antes de ejecutar y se decodifica con el
+        // navegador, que sí lo soporta, generando frames JPEG para FFmpeg.
+        const FFMPEG_UNSUPPORTED_CODECS = ['av01', 'hvc1', 'hev1', 'dvh1', 'dvhe'];
+
+        function detectMp4VideoCodec(bytes) {
+            try {
+                if (!bytes || bytes.byteLength < 16) return null;
+                const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+                const fourcc = (off) => String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]);
+                const containers = ['moov', 'trak', 'mdia', 'minf', 'stbl'];
+                const walk = (start, end, depth) => {
+                    let off = start;
+                    while (off + 8 <= end && depth < 8) {
+                        let size = view.getUint32(off);
+                        const type = fourcc(off + 4);
+                        let header = 8;
+                        if (size === 1) {
+                            if (off + 16 > end) return null;
+                            size = Number(view.getBigUint64(off + 8));
+                            header = 16;
+                        } else if (size === 0) {
+                            size = end - off;
+                        }
+                        if (!isFinite(size) || size < header || off + size > end) return null;
+                        if (type === 'stsd') {
+                            const entryOff = off + header + 8;
+                            if (entryOff + 8 <= off + size) return fourcc(entryOff + 4);
+                            return null;
+                        }
+                        if (containers.indexOf(type) !== -1) {
+                            const found = walk(off + header, off + size, depth + 1);
+                            if (found) return found;
+                        }
+                        off += size;
+                    }
+                    return null;
+                };
+                return walk(0, bytes.byteLength, 0);
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function canFFmpegDecodeVideo(bytes) {
+            const codec = detectMp4VideoCodec(bytes);
+            if (!codec) return true;
+            return FFMPEG_UNSUPPORTED_CODECS.indexOf(codec) === -1;
+        }
+
+        // Recrea el motor cuando un comando muere, para que el ensamblado final
+        // pueda volver a ejecutarse. Restaura los archivos que ya estaban en el
+        // FS virtual y que el render necesita después.
+        async function recoverFFmpegEngine(inputName, audioName, audioBytes) {
+            try { ffmpeg.exit(); } catch (error) {}
+            ffmpeg = createFFmpeg({
+                log: true,
+                corePath: needsSingleThreadFFmpeg ? singleThreadCoreUrl : coreUrl,
+                mainName: needsSingleThreadFFmpeg ? 'main' : 'proxy_main'
+            });
+            await ffmpeg.load();
+            if (selectedVideoBytes && selectedVideoBytes.byteLength) {
+                try { ffmpeg.FS('writeFile', inputName, new Uint8Array(selectedVideoBytes)); } catch (error) {}
+            }
+            if (audioBytes && audioBytes.byteLength) {
+                try { ffmpeg.FS('writeFile', audioName, new Uint8Array(audioBytes)); } catch (error) {}
+            }
+        }
+
+        async function isFFmpegStuck() {
+            try {
+                await runFFmpeg('-hide_banner', '-version');
+                return false;
+            } catch (error) {
+                return /can only run one command at a time/i.test(String((error && error.message) || error));
+            }
+        }
+
+        let outroAssetBytesPromise = null;
+        async function ensureOutroAsset(outroName, session) {
+            if (!outroAssetBytesPromise) {
+                outroAssetBytesPromise = fetch('assets/barsalitsuni-outro.webm')
+                    .then(response => {
+                        if (!response.ok) throw new Error('No se pudo cargar el outro Barsalitsuni.');
+                        return response.arrayBuffer();
+                    })
+                    .then(buffer => new Uint8Array(buffer));
+            }
+            const bytes = await outroAssetBytesPromise;
+            await session.writeFile(outroName, bytes);
+        }
+
+        // Application State
+        let selectedFile = null;
+        let selectedBlob = null;
+        let selectedVideoBytes = null;
+        let selectedPreviewUrl = null;
+        let videoDuration = 0;
+        let finalVideoBlob = null;
+        let finalVideoFile = null;
+
+        // Camera State
+        let cameraStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordInterval = null;
+        let recordTimeout = null;
+        let audioMeterInterval = null;
+        let currentFacingMode = 'user';
+        const MAX_REC_SECONDS = 10;
+
+        // Vistas
+        const views = {
+            start: document.getElementById('view-start'),
+            camera: document.getElementById('view-camera'),
+            edit: document.getElementById('view-edit'),
+            processing: document.getElementById('view-processing'),
+            result: document.getElementById('view-result')
+        };
+
+        // Movimiento físico suave del gatito según la inclinación del teléfono.
+        const kitty = document.querySelector('.kitty');
+        if (kitty && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+            let targetX = 0, targetY = 0;
+            let positionX = 0, positionY = 0, velocityX = 0, velocityY = 0;
+            let lastFrame = performance.now();
+            let orientationStarted = false;
+
+            const onOrientation = (event) => {
+                const gamma = Number.isFinite(event.gamma) ? event.gamma : 0;
+                const beta = Number.isFinite(event.beta) ? event.beta : 90;
+                targetX = clamp(gamma, -24, 24) * 0.18;
+                targetY = clamp(beta - 90, -24, 24) * 0.10;
+            };
+
+            const startOrientation = async () => {
+                if (orientationStarted) return;
+                orientationStarted = true;
+                const orientationApi = window.DeviceOrientationEvent;
+                if (orientationApi && typeof orientationApi.requestPermission === 'function') {
+                    try {
+                        if (await orientationApi.requestPermission() !== 'granted') return;
+                    } catch (_) {
+                        return;
+                    }
+                }
+                window.addEventListener('deviceorientation', onOrientation, { passive: true });
+            };
+
+            if (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+                document.addEventListener('pointerdown', startOrientation, { once: true, passive: true });
+            } else if ('DeviceOrientationEvent' in window) {
+                startOrientation();
+            }
+
+            const animateKitty = (now) => {
+                if (document.documentElement.classList.contains('pl-on')) return;
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+                lastFrame = now;
+                const stiffness = 24;
+                const damping = 9;
+                velocityX += (targetX - positionX) * stiffness * dt;
+                velocityY += (targetY - positionY) * stiffness * dt;
+                velocityX *= Math.exp(-damping * dt);
+                velocityY *= Math.exp(-damping * dt);
+                positionX += velocityX * dt;
+                positionY += velocityY * dt;
+                kitty.style.transform = `translate3d(${positionX.toFixed(2)}px,${positionY.toFixed(2)}px,0) rotate(${(positionX * 0.08).toFixed(2)}deg)`;
+                requestAnimationFrame(animateKitty);
+            };
+            requestAnimationFrame(animateKitty);
+        }
+
+        function switchView(name) {
+            Object.values(views).forEach(v => v.classList.remove('active'));
+            if (views[name]) views[name].classList.add('active');
+            
+            // Pausar previews al salir de sus vistas
+            const trimPreview = document.getElementById('trimPreview');
+            const finalVideo = document.getElementById('finalVideo');
+            if (name !== 'edit') trimPreview.pause();
+            if (name !== 'result') finalVideo.pause();
+        }
+
+        function showToast(msg, ms = 2500) {
+            const t = document.getElementById('toast');
+            t.innerHTML = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), ms);
+        }
+
+        // Detecta cualquier muestra no nula y la lleva cerca del pico seguro,
+        // incluso cuando el audio original llega casi inaudible.
+        function normalizePcmAudio(uint8Data) {
+            const usableBytes = uint8Data.byteLength - (uint8Data.byteLength % 2);
+            const source = new Int16Array(uint8Data.buffer, uint8Data.byteOffset, usableBytes / 2);
+            let peak = 0;
+            for (let i = 0; i < source.length; i++) peak = Math.max(peak, Math.abs(source[i] / 32768));
+            if (peak <= 0) return { data: null, detected: false, gain: 1, db: 0 };
+
+            const gain = Math.min(32768, 0.96 / peak);
+            const normalized = new Int16Array(source.length);
+            for (let i = 0; i < source.length; i++) {
+                const value = Math.max(-1, Math.min(1, (source[i] / 32768) * gain));
+                normalized[i] = Math.round(value * 32767);
+            }
+            return {
+                data: new Uint8Array(normalized.buffer),
+                detected: true,
+                gain,
+                db: 20 * Math.log10(gain)
+            };
+        }
+
+        function normalizeAudioBuffer(buffer) {
+            let peak = 0;
+            for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+                const samples = buffer.getChannelData(channel);
+                for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+            }
+            if (peak <= 0) return { buffer, detected: false, gain: 1, db: 0 };
+
+            const gain = Math.min(32768, 0.96 / peak);
+            for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+                const samples = buffer.getChannelData(channel);
+                for (let i = 0; i < samples.length; i++) samples[i] = Math.max(-1, Math.min(1, samples[i] * gain));
+            }
+            return { buffer, detected: true, gain, db: 20 * Math.log10(gain) };
+        }
+
+        /* ==========================================================
+           1. CARGA DE ARCHIVO Y PREPARACIÓN DE VIDEO
+           ========================================================== */
+        const dropZone = document.getElementById('dropZone');
+        const videoInput = document.getElementById('videoInput');
+
+        /* Selector de video: se abre UNA sola vez por toque.
+           Antes el freno se liberaba apenas llegaba 'change' (y a los 800 ms), así que un
+           toque tardío o duplicado mientras se copiaba el video volvía a abrir el explorador.
+           Ahora el bloqueo dura mientras el selector está abierto y mientras se copia el video
+           elegido, y se aplica al propio <input>: también cubre llamadas a videoInput.click()
+           hechas por otros scripts de la página. */
+        let videoPickerLocked = false;
+        let videoPickerLockedAt = 0;
+        let videoPickerTimer = null;
+        let videoSelectionBusy = false;
+
+        function lockVideoPicker() {
+            videoPickerLocked = true;
+            videoPickerLockedAt = Date.now();
+            clearTimeout(videoPickerTimer);
+            dropZone.setAttribute('aria-busy', 'true');
+        }
+        function unlockVideoPicker(delayMs) {
+            clearTimeout(videoPickerTimer);
+            videoPickerTimer = setTimeout(() => {
+                videoPickerLocked = false;
+                dropZone.removeAttribute('aria-busy');
+            }, delayMs || 0);
+        }
+
+        const nativeVideoInputClick = videoInput.click.bind(videoInput);
+        videoInput.click = function () {
+            if (videoPickerLocked) {
+                // Seguro anti-bloqueo eterno: un bloqueo muy viejo se considera caducado.
+                const maxAge = videoSelectionBusy ? 120000 : 15000;
+                if (Date.now() - videoPickerLockedAt < maxAge) return;
+            }
+            lockVideoPicker();
+            // Si el usuario cancela el selector no llega 'change': se libera al volver el foco.
+            const onBack = () => {
+                window.removeEventListener('focus', onBack);
+                if (!videoSelectionBusy) unlockVideoPicker(1500);
+            };
+            window.addEventListener('focus', onBack);
+            nativeVideoInputClick();
+        };
+        videoInput.addEventListener('cancel', () => {
+            if (!videoSelectionBusy) unlockVideoPicker(300);
+        });
+
+        dropZone.onclick = (e) => {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            videoInput.click();
+        };
+
+        async function runVideoSelection(file) {
+            if (!file || videoSelectionBusy) return;
+            videoSelectionBusy = true;
+            lockVideoPicker();
+            try {
+                await handleVideoSelection(file);
+            } finally {
+                videoSelectionBusy = false;
+                unlockVideoPicker(1200);
+            }
+        }
+
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--neon-green)'; };
+        dropZone.ondragleave = () => { dropZone.style.borderColor = 'rgba(0, 255, 170, 0.4)'; };
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'rgba(0, 255, 170, 0.4)';
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                void runVideoSelection(e.dataTransfer.files[0]);
+            }
+        };
+
+        videoInput.onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) void runVideoSelection(file);
+            else if (!videoSelectionBusy) unlockVideoPicker(300);
+        };
+
+        async function readStableVideoBytes(file) {
+            if (!file) throw new Error('No se seleccionó ningún video.');
+            let firstError = null;
+            try {
+                const buffer = await file.arrayBuffer();
+                if (buffer && buffer.byteLength > 0) return new Uint8Array(buffer);
+            } catch (error) {
+                firstError = error;
+            }
+            // Android puede entregar Files respaldados por un content:// URI que
+            // falla con arrayBuffer() después de cerrar el selector. FileReader
+            // fuerza la lectura mientras la referencia todavía está autorizada.
+            try {
+                const buffer = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error || new Error('No se pudo leer el video'));
+                    reader.onabort = () => reject(new Error('La lectura del video fue cancelada'));
+                    reader.readAsArrayBuffer(file);
+                });
+                if (buffer && buffer.byteLength > 0) return new Uint8Array(buffer);
+            } catch (fallbackError) {
+                throw fallbackError || firstError || new Error('No se pudo leer el video');
+            }
+            throw firstError || new Error('El video está vacío o no se puede leer');
+        }
+
+        async function handleVideoSelection(file) {
+            try {
+                selectedFile = null;
+                selectedBlob = null;
+                selectedVideoBytes = null;
+                if (selectedPreviewUrl) {
+                    URL.revokeObjectURL(selectedPreviewUrl);
+                    selectedPreviewUrl = null;
+                }
+                showToast('Copiando video al dispositivo…', 3500);
+                const bytes = await readStableVideoBytes(file);
+                selectedFile = file;
+                selectedVideoBytes = bytes;
+                // El Blob queda respaldado por memoria propia, no por la URI del
+                // selector de Android, y puede leerse durante todo el render.
+                selectedBlob = new Blob([bytes], { type: file.type || 'video/mp4' });
+                if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
+                selectedPreviewUrl = URL.createObjectURL(selectedBlob);
+                const url = selectedPreviewUrl;
+                const trimPreview = document.getElementById('trimPreview');
+                trimPreview.src = url;
+
+                trimPreview.onloadedmetadata = () => {
+                    if (trimPreview.duration === Infinity) {
+                        trimPreview.currentTime = 1e101;
+                        trimPreview.ontimeupdate = () => {
+                            trimPreview.ontimeupdate = null;
+                            trimPreview.currentTime = 0;
+                            initTrimmer(trimPreview.duration);
+                        };
+                    } else {
+                        initTrimmer(trimPreview.duration);
+                    }
+                };
+
+                switchView('edit');
+            } catch (error) {
+                selectedFile = null;
+                selectedBlob = null;
+                selectedVideoBytes = null;
+                videoInput.value = '';
+                showToast('❌ No se pudo leer ese video. Vuelve a seleccionarlo o guárdalo localmente en el teléfono.', 6500);
+                console.error('Video input snapshot failed:', error);
+            }
+        }
+
+        /* ==========================================================
+           2. GRABACIÓN DE CÁMARA (DESKTOP + MOBILE UNIVERSAL)
+           ========================================================== */
+        const openCamBtn = document.getElementById('openCamBtn');
+        const cancelCamBtn = document.getElementById('cancelCamBtn');
+        const flipCamBtn = document.getElementById('flipCamBtn');
+        const recStartBtn = document.getElementById('recStartBtn');
+        const recStopBtn = document.getElementById('recStopBtn');
+        const camLivePreview = document.getElementById('camLivePreview');
+        const recBadge = document.getElementById('recBadge');
+        const recTimerText = document.getElementById('recTimerText');
+
+        if (openCamBtn) {
+            openCamBtn.onclick = async () => {
+                await startCamera(currentFacingMode);
+            };
+        }
+
+        cancelCamBtn.onclick = () => {
+            stopCamera();
+            switchView('start');
+        };
+
+        flipCamBtn.onclick = async () => {
+            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            await startCamera(currentFacingMode);
+        };
+
+        async function startCamera(facing) {
+            stopCamera();
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 1280 } },
+                    audio: true
+                });
+
+                camLivePreview.srcObject = cameraStream;
+                // Mantener la orientación natural: la preview no es un espejo.
+                camLivePreview.style.transform = 'none';
+                switchView('camera');
+                setupAudioVU(cameraStream);
+            } catch (err) {
+                console.error("Error abriendo cámara:", err);
+                alert("No pudimos acceder a la cámara o micrófono. Por favor revisa los permisos de tu navegador.");
+            }
+        }
+
+        function stopCamera() {
+            if (audioMeterInterval) clearInterval(audioMeterInterval);
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+            camLivePreview.srcObject = null;
+        }
+
+        function setupAudioVU(stream) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioCtx();
+                const mic = audioCtx.createMediaStreamSource(stream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64;
+                mic.connect(analyser);
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                const fill = document.getElementById('vuMeterFill');
+                const txt = document.getElementById('vuLevelTxt');
+
+                audioMeterInterval = setInterval(() => {
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+                    const avg = Math.min(100, Math.round((sum / dataArray.length) * 1.5));
+                    fill.style.width = avg + '%';
+                    txt.innerText = avg + '%';
+                }, 60);
+            } catch (e) {
+                console.warn("Audio VU no disponible:", e);
+            }
+        }
+
+        function getSupportedMimeType() {
+            const types = [
+                'video/mp4;codecs=avc1,mp4a.40.2',
+                'video/mp4',
+                'video/webm;codecs=vp8,opus',
+                'video/webm'
+            ];
+            for (const t of types) {
+                if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) {
+                    return t;
+                }
+            }
+            return '';
+        }
+
+        recStartBtn.onclick = () => {
+            recordedChunks = [];
+            const mime = getSupportedMimeType();
+            const options = mime ? { mimeType: mime } : {};
+
+            try {
+                mediaRecorder = new MediaRecorder(cameraStream, options);
+            } catch (e) {
+                mediaRecorder = new MediaRecorder(cameraStream);
+            }
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                clearInterval(recordInterval);
+                clearTimeout(recordTimeout);
+                recBadge.style.display = 'none';
+                recStartBtn.style.display = 'inline-flex';
+                recStopBtn.style.display = 'none';
+
+                const outputType = (mediaRecorder.mimeType && mediaRecorder.mimeType.includes('mp4')) ? 'video/mp4' : 'video/webm';
+                const recordedBlob = new Blob(recordedChunks, { type: outputType });
+                stopCamera();
+
+                const recordedFile = new File([recordedBlob], "cam_record.mp4", { type: outputType });
+                handleVideoSelection(recordedFile);
+            };
+
+            mediaRecorder.start(250);
+
+            recBadge.style.display = 'inline-flex';
+            recStartBtn.style.display = 'none';
+            recStopBtn.style.display = 'inline-flex';
+
+            let secondsLeft = MAX_REC_SECONDS;
+            recTimerText.innerText = `00:00 / 00:${MAX_REC_SECONDS < 10 ? '0' : ''}${MAX_REC_SECONDS}`;
+            
+            let elapsed = 0;
+            recordInterval = setInterval(() => {
+                elapsed++;
+                recTimerText.innerText = `00:0${elapsed} / 00:${MAX_REC_SECONDS}`;
+                if (elapsed >= MAX_REC_SECONDS) {
+                    if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+                }
+            }, 1000);
+        };
+
+        recStopBtn.onclick = () => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        };
+
+        /* ==========================================================
+           3. TRIMMER Y CONFIGURACIÓN AUDIO-REACTIVA
+           ========================================================== */
+        const startR = document.getElementById('startRange');
+        const endR = document.getElementById('endRange');
+        const highlight = document.getElementById('rangeHighlight');
+        const timeDisp = document.getElementById('timeDisplay');
+        const trimPreview = document.getElementById('trimPreview');
+        const strengthRange = document.getElementById('strengthRange');
+        const strengthVal = document.getElementById('strengthVal');
+
+        // Tope duro de duración: evita que un recorte larguísimo combinado con
+        // ajustes pesados dispare renders de muchos minutos.
+        // El usuario puede exportar el rango completo del video; el límite
+        // anterior de 60 s recortaba archivos largos sin avisar.
+        const MAX_TRIM_SECONDS = Number.POSITIVE_INFINITY;
+
+        function initTrimmer(duration) {
+            videoDuration = duration;
+            startR.max = duration;
+            endR.max = duration;
+            startR.value = 0;
+            endR.value = Math.min(duration, 5.0);
+            updateSliderUI();
+            trimPreview.currentTime = 0;
+            trimPreview.play().catch(() => {});
+            updateSpeedBadge();
+        }
+
+        function updateSliderUI() {
+            let s = parseFloat(startR.value);
+            let e = parseFloat(endR.value);
+            if (s >= e - 0.2) {
+                s = Math.max(0, e - 0.2);
+                startR.value = s;
+            }
+            if (e - s > MAX_TRIM_SECONDS) {
+                e = Math.min(videoDuration || e, s + MAX_TRIM_SECONDS);
+                endR.value = e;
+            }
+            const leftPct = (s / (videoDuration || 1)) * 100;
+            const widthPct = ((e - s) / (videoDuration || 1)) * 100;
+            highlight.style.left = leftPct + "%";
+            highlight.style.width = widthPct + "%";
+            const diff = (e - s).toFixed(1);
+            timeDisp.innerText = `${s.toFixed(1)}s - ${e.toFixed(1)}s (${diff}s)`;
+        }
+
+        startR.oninput = () => {
+            updateSliderUI();
+            trimPreview.currentTime = parseFloat(startR.value);
+            updateSpeedBadge();
+        };
+
+        endR.oninput = () => {
+            updateSliderUI();
+            trimPreview.currentTime = parseFloat(endR.value);
+            updateSpeedBadge();
+        };
+
+        /* ==========================================================
+           PRESET VIRAL: llamativo + rápido, pensado para celular/RR.SS.
+           ========================================================== */
+        const VIRAL_PRESET = {
+            axis: 'dual',
+            polarity: 'positive',
+            smooth: 'strobe',
+            strength: 170,
+            res: '480|854',
+            fps: '30',
+            pitchShift: false,
+            maxDuration: 6
+        };
+
+        function applyViralPreset() {
+            document.getElementById('axisSelect').value = VIRAL_PRESET.axis;
+            document.getElementById('polaritySelect').value = VIRAL_PRESET.polarity;
+            document.getElementById('smoothSelect').value = VIRAL_PRESET.smooth;
+            document.getElementById('resSelect').value = VIRAL_PRESET.res;
+            document.getElementById('fpsSelect').value = VIRAL_PRESET.fps;
+            document.getElementById('pitchShiftCheck').checked = VIRAL_PRESET.pitchShift;
+            strengthRange.value = VIRAL_PRESET.strength;
+            strengthVal.innerText = VIRAL_PRESET.strength + '%';
+
+            const s = parseFloat(startR.value);
+            const e = parseFloat(endR.value);
+            if (e - s > VIRAL_PRESET.maxDuration) {
+                endR.value = Math.min(videoDuration || (s + VIRAL_PRESET.maxDuration), s + VIRAL_PRESET.maxDuration);
+                trimPreview.currentTime = s;
+            }
+            updateSliderUI();
+            updateSpeedBadge();
+            showToast('🔥 Preset Viral aplicado: llamativo y rápido para RR.SS.');
+        }
+
+        document.getElementById('applyViralPresetBtn').onclick = applyViralPreset;
+
+        // Indicador cualitativo de velocidad (heurístico, no un tiempo exacto)
+        // para que la persona sepa de antemano si su combinación de ajustes
+        // va a tardar poco o puede acercarse/superar los 2 minutos.
+        const speedBadge = document.getElementById('speedBadge');
+        const longRenderWarning = document.getElementById('longRenderWarning');
+
+        // Calibrado contra mediciones reales del motor por lotes: el costo ya
+        // no depende tanto de la fuerza/eje (el reactor ahora recalcula la
+        // malla de costuras una sola vez por cada ~10% del tamaño, no por
+        // cada columna/fila), así que los factores dominantes son el número
+        // de frames (fps × duración) y la resolución; fuerza/eje/pitch solo
+        // suman un ajuste leve.
+        function updateSpeedBadge() {
+            if (!speedBadge) return;
+            const resVal = document.getElementById('resSelect').value.split('|').map(Number);
+            const area = resVal[0] * resVal[1];
+            const fps = parseInt(document.getElementById('fpsSelect').value) || 30;
+            const dur = Math.max(0.5, parseFloat(endR.value) - parseFloat(startR.value));
+            const strength = (parseInt(strengthRange.value) || 165) / 100;
+            const axis = document.getElementById('axisSelect').value;
+            const axisBonus = axis === 'dual' ? 0.12 : 0;
+            const pitchBonus = document.getElementById('pitchShiftCheck').checked ? 0.1 : 0;
+            const mildFactor = 1 + 0.15 * Math.max(0, strength - 1) + axisBonus + pitchBonus;
+
+            const BASE_AREA = 480 * 854, BASE_FRAMES = 24 * 5;
+            const frames = fps * dur;
+            const score = (frames / BASE_FRAMES) * (area / BASE_AREA) * mildFactor;
+
+            let label, emoji;
+            if (score < 1.5) { label = 'Rápido (~20-60s)'; emoji = '🟢'; }
+            else if (score < 3.0) { label = 'Medio (~1-2 min)'; emoji = '🟡'; }
+            else { label = 'Lento (puede superar 2 min)'; emoji = '🔴'; }
+
+            speedBadge.innerText = `${emoji} Velocidad estimada: ${label}`;
+            if (longRenderWarning) {
+                const roundedDuration = Math.ceil(dur);
+                const isLongRender = dur > 10;
+                longRenderWarning.hidden = !isLongRender;
+                if (isLongRender) {
+                    longRenderWarning.innerText = `⚠️ ${roundedDuration}s seleccionados: sobre 10 segundos el render tardará más. Puedes dejarlo trabajando hasta que termine.`;
+                }
+            }
+        }
+
+        ['axisSelect', 'polaritySelect', 'smoothSelect', 'resSelect', 'fpsSelect'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', updateSpeedBadge);
+        });
+        const pitchShiftCheckEl = document.getElementById('pitchShiftCheck');
+        if (pitchShiftCheckEl) pitchShiftCheckEl.addEventListener('change', updateSpeedBadge);
+        strengthRange.addEventListener('input', updateSpeedBadge);
+
+        // Bucle de previsualización dentro del rango seleccionado
+        trimPreview.ontimeupdate = () => {
+            const s = parseFloat(startR.value);
+            const e = parseFloat(endR.value);
+            if (trimPreview.currentTime < s || trimPreview.currentTime >= e) {
+                trimPreview.currentTime = s;
+            }
+        };
+
+        strengthRange.oninput = (e) => {
+            strengthVal.innerText = e.target.value + "%";
+        };
+
+        document.getElementById('backToStartBtn').onclick = () => {
+            trimPreview.pause();
+            switchView('start');
+        };
+
+        /* ==========================================================
+           4. EL TRUCO DE SPOTIFY: BACKGROUND MEDIA KEEPALIVE EN ANDROID
+           ========================================================== */
+        let keepAliveAudio = null;
+        let wakeLockSentinel = null;
+        let youtubeStarted = false;
+        let youtubeFallbackTimer = null;
+        let youtubePlaybackTimers = [];
+        let youtubePlayer = null;
+        let youtubeApiPromise = null;
+        let youtubePlayWait = null;
+        let youtubePlayResolver = null;
+        let youtubePlaying = false;
+let firefoxYoutubeResolver = null;
+let firefoxYoutubeReady = null;
+        const youtubeVideoId = 'hwfsaGEj7PI';
+        const youtubeFallback = document.getElementById('barsalitsuniYoutubeFallback');
+        const youtubePlayPrompt = document.getElementById('barsalitsuniYoutubePrompt');
+        const isFirefoxBrowser = /Firefox\/\d/i.test(navigator.userAgent || '');
+
+        function createSilentAudioDataUri() {
+            // Genera un audio WAV silencioso en memoria de 1 segundo a 44.1kHz
+            const sampleRate = 44100;
+            const numSamples = sampleRate;
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+
+            function writeString(offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+
+            // Silencio (todos los samples en 0)
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+
+        const youtubeFrame = document.getElementById('barsalitsuniYoutube');
+
+        function buildYouTubeEmbedUrl() {
+            const params = new URLSearchParams({
+                autoplay: '1',
+                loop: '1',
+                playlist: youtubeVideoId,
+                start: '0',
+                rel: '0',
+                modestbranding: '1',
+                playsinline: '1',
+                controls: '1',
+                enablejsapi: '1',
+                mute: '0',
+                origin: window.location.origin
+            });
+            return `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?${params.toString()}`;
+        }
+
+        function showYouTubePlayPrompt(show) {
+            if (youtubePlayPrompt) youtubePlayPrompt.classList.toggle('active', Boolean(show));
+        }
+
+        function loadYouTubeIframeApi() {
+            if (window.YT && window.YT.Player) return Promise.resolve();
+            if (youtubeApiPromise) return youtubeApiPromise;
+            youtubeApiPromise = new Promise((resolve, reject) => {
+                const previousReady = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = () => {
+                    if (typeof previousReady === 'function') previousReady();
+                    resolve();
+                };
+                const script = document.createElement('script');
+                script.src = 'https://www.youtube.com/iframe_api';
+                script.async = true;
+                script.onerror = () => reject(new Error('No se pudo cargar el control de YouTube.'));
+                document.head.appendChild(script);
+            });
+            return youtubeApiPromise;
+        }
+
+        function onYouTubeStateChange(event) {
+            if (!window.YT) return;
+            if (event.data === YT.PlayerState.PLAYING) {
+                youtubePlaying = true;
+                showYouTubePlayPrompt(false);
+                showYouTubeFallback(false);
+                if (firefoxYoutubeResolver) {
+                    const resolve = firefoxYoutubeResolver;
+                    firefoxYoutubeResolver = null;
+                    firefoxYoutubeReady = null;
+                    resolve();
+                }
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                youtubePlaying = false;
+            }
+        }
+
+        // API oficial: onReady aplica volumen y reproduce; onAutoplayBlocked
+        // avisa cuando el navegador impide el autoplay sonoro para mostrar el
+        // botón manual fuera del reproductor.
+        function attachYouTubePlayer() {
+            if (!youtubeStarted || youtubePlayer || !window.YT || !window.YT.Player) return;
+            const iframeEl = document.getElementById('barsalitsuniYoutube');
+            if (!iframeEl) return;
+            youtubePlayer = new YT.Player(iframeEl, {
+                events: {
+                    onReady: (event) => {
+                        try {
+                            event.target.setVolume(100);
+                            event.target.unMute();
+                            event.target.playVideo();
+                        } catch (e) {
+                            console.warn('YouTube onReady:', e);
+                        }
+                    },
+                    onStateChange: onYouTubeStateChange,
+                    onAutoplayBlocked: () => {
+                        youtubePlaying = false;
+                        showYouTubeFallback(true);
+                        if (!isFirefoxBrowser) showYouTubePlayPrompt(true);
+                    }
+                }
+            });
+        }
+
+        function waitForFirefoxYouTubePlay() {
+            if (!isFirefoxBrowser) return Promise.resolve();
+            if (!youtubeStarted) {
+                youtubeFrame.src = buildYouTubeEmbedUrl();
+                youtubeStarted = true;
+            }
+            showYouTubePlayPrompt(true);
+            // En Firefox el render se gatilla solo cuando YouTube empieza a reproducirse
+            // (autoplay con sonido si el navegador lo permite, o clic manual en play).
+            return new Promise((resolve) => {
+                firefoxYoutubeResolver = resolve;
+                loadYouTubeIframeApi().then(() => {
+                    attachYouTubePlayer();
+                }).catch((error) => {
+                    console.warn('YouTube API:', error);
+                    if (firefoxYoutubeResolver) {
+                        const r = firefoxYoutubeResolver;
+                        firefoxYoutubeResolver = null;
+                        firefoxYoutubeReady = null;
+                        r();
+                    }
+                });
+            });
+        }
+
+        function showYouTubeFallback(show) {
+            if (youtubeFallback) youtubeFallback.classList.toggle('active', Boolean(show));
+        }
+
+        function isRestrictedYouTubeWebView() {
+            return /Instagram|FBAN|FBAV|TikTok|Line\/|Twitter/i.test(navigator.userAgent || '');
+        }
+
+        function postYouTubeCommand(func, args = []) {
+            if (!youtubeFrame || !youtubeFrame.contentWindow) return;
+            youtubeFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+        }
+
+        function requestYouTubePlayback() {
+            postYouTubeCommand('unMute');
+            postYouTubeCommand('setVolume', [100]);
+            postYouTubeCommand('playVideo');
+        }
+
+        function activateYouTubeSound() {
+            if (youtubePlayer && typeof youtubePlayer.unMute === 'function') {
+                try {
+                    youtubePlayer.setVolume(100);
+                    youtubePlayer.unMute();
+                    youtubePlayer.playVideo();
+                } catch (e) {
+                    postYouTubeCommand('unMute');
+                    postYouTubeCommand('setVolume', [100]);
+                    postYouTubeCommand('playVideo');
+                }
+            } else {
+                postYouTubeCommand('unMute');
+                postYouTubeCommand('setVolume', [100]);
+                postYouTubeCommand('playVideo');
+            }
+            showYouTubeFallback(false);
+        }
+
+        function clearYouTubePlaybackTimers() {
+            youtubePlaybackTimers.forEach((timer) => window.clearTimeout(timer));
+            youtubePlaybackTimers = [];
+        }
+
+        function queueYouTubePlayback(delay) {
+            youtubePlaybackTimers.push(window.setTimeout(requestYouTubePlayback, delay));
+        }
+
+        function startYouTubePlayback() {
+            if (!youtubeFrame) return;
+            if (isFirefoxBrowser) {
+                waitForFirefoxYouTubePlay();
+                return;
+            }
+            clearYouTubePlaybackTimers();
+            if (!youtubeStarted) {
+                youtubeFrame.src = buildYouTubeEmbedUrl();
+                youtubeStarted = true;
+            }
+            if (youtubeFallbackTimer) window.clearTimeout(youtubeFallbackTimer);
+            showYouTubeFallback(false);
+            requestYouTubePlayback();
+            queueYouTubePlayback(650);
+            queueYouTubePlayback(1400);
+            youtubeFallbackTimer = window.setTimeout(() => {
+                if (!youtubePlaying) showYouTubeFallback(true);
+            }, 1400);
+            loadYouTubeIframeApi().then(() => attachYouTubePlayer()).catch((error) => {
+                console.warn('YouTube API:', error);
+            });
+        }
+
+        function stopYouTubePlayback() {
+            clearYouTubePlaybackTimers();
+            if (youtubeFallbackTimer) window.clearTimeout(youtubeFallbackTimer);
+            youtubeFallbackTimer = null;
+            postYouTubeCommand('stopVideo');
+            postYouTubeCommand('pauseVideo');
+            youtubeFrame.src = 'about:blank';
+            youtubeStarted = false;
+            // No llamar a destroy(): la API de YouTube elimina el iframe del
+            // DOM, por eso un nuevo render se quedaba sin reproductor. Solo se
+            // desvincula el objeto y se recarga el mismo iframe más adelante.
+            youtubePlayer = null;
+            youtubePlayWait = null;
+            youtubePlayResolver = null;
+            youtubePlaying = false;
+            firefoxYoutubeResolver = null;
+            firefoxYoutubeReady = null;
+            showYouTubePlayPrompt(false);
+            showYouTubeFallback(false);
+            if ('mediaSession' in navigator) {
+                ['play', 'pause'].forEach((action) => {
+                    try { navigator.mediaSession.setActionHandler(action, null); } catch (e) {}
+                });
+            }
+        }
+
+        youtubeFallback?.addEventListener('click', () => {
+            activateYouTubeSound();
+        });
+
+        youtubeFrame?.addEventListener('load', () => {
+            if (isFirefoxBrowser) return;
+            if (youtubeStarted && views.processing.classList.contains('active')) {
+                requestYouTubePlayback();
+                queueYouTubePlayback(650);
+                loadYouTubeIframeApi().then(() => attachYouTubePlayer()).catch(() => {});
+            }
+        });
+
+        async function startBackgroundKeepAlive() {
+            try {
+                // 1. Audio elemento en bucle silencioso
+                if (!keepAliveAudio) {
+                    keepAliveAudio = new Audio();
+                    keepAliveAudio.src = createSilentAudioDataUri();
+                    keepAliveAudio.loop = true;
+                }
+                if (!isFirefoxBrowser) startYouTubePlayback();
+                await keepAliveAudio.play().catch(e => console.warn("Keepalive audio play:", e));
+
+                // 2. MediaSession API (Notificación estilo Spotify en Android)
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: 'Barsalitsuni Video Generator ⚡🐾',
+                        artist: 'The Power of the Pudú',
+                        album: 'Iniciando render Seam Carving...',
+                        artwork: [
+                            { src: 'barsalitsuni_thumb.jpg', sizes: '480x360', type: 'image/jpeg' },
+                            { src: 'pudu/pudu_001.jpg', sizes: '150x150', type: 'image/jpeg' }
+                        ]
+                    });
+
+                    navigator.mediaSession.metadata.title = 'Barsalitsuni (El Gatito del Final)';
+                    navigator.mediaSession.metadata.album = 'Video musical · Render en segundo plano';
+                    navigator.mediaSession.playbackState = 'playing';
+                    navigator.mediaSession.setActionHandler('play', () => {
+                        if (keepAliveAudio) keepAliveAudio.play().catch(() => {});
+                        startYouTubePlayback();
+                    });
+                    navigator.mediaSession.setActionHandler('pause', () => postYouTubeCommand('pauseVideo'));
+                }
+
+                // 3. Screen WakeLock (evita que la pantalla se apague sola)
+                if ('wakeLock' in navigator && navigator.wakeLock.request) {
+                    try {
+                        wakeLockSentinel = await navigator.wakeLock.request('screen');
+                    } catch (err) {
+                        console.warn("WakeLock request:", err);
+                    }
+                }
+            } catch (err) {
+                console.warn("KeepAlive error:", err);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible' || !views.processing.classList.contains('active')) return;
+            if (!isFirefoxBrowser) startYouTubePlayback();
+            if ('wakeLock' in navigator && navigator.wakeLock.request && (!wakeLockSentinel || wakeLockSentinel.released)) {
+                navigator.wakeLock.request('screen').then((sentinel) => {
+                    wakeLockSentinel = sentinel;
+                }).catch(() => {});
+            }
+        });
+
+        function updateBackgroundKeepAlive(percent, statusText) {
+            if ('mediaSession' in navigator && navigator.mediaSession.metadata) {
+                navigator.mediaSession.metadata.album = `Procesando: ${percent}% • ${statusText}`;
+            }
+        }
+
+        function stopBackgroundKeepAlive(success = true) {
+            try {
+                stopYouTubePlayback();
+                if (keepAliveAudio) {
+                    keepAliveAudio.pause();
+                }
+
+                if ('mediaSession' in navigator) {
+                    if (success) {
+                        navigator.mediaSession.metadata = new MediaMetadata({
+                            title: '¡Render Completado! 🎉🐾',
+                            artist: 'The Power of the Pudú',
+                            album: 'Barsalitsuni Video Generator • Listo para compartir',
+                            artwork: [
+                                { src: 'barsalitsuni_thumb.jpg', sizes: '480x360', type: 'image/jpeg' }
+                            ]
+                        });
+                        navigator.mediaSession.playbackState = 'paused';
+                    }
+                }
+
+                if (wakeLockSentinel) {
+                    wakeLockSentinel.release().catch(() => {});
+                    wakeLockSentinel = null;
+                }
+
+                if (success) {
+                    // Vibración háptica en móvil
+                    if (navigator.vibrate) {
+                        navigator.vibrate([200, 100, 200, 100, 350]);
+                    }
+                    // Sonido triunfal de metal y miau
+                    playCelebrationSound();
+                }
+            } catch (err) {
+                console.warn("Stop keepalive error:", err);
+            }
+        }
+
+        // Sintetizador Web Audio API: Power chord triunfal + Miau
+        function playCelebrationSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                // Power Chord: E2 (82.4Hz), B2 (123.5Hz), E3 (164.8Hz)
+                const freqs = [82.4, 123.5, 164.8];
+                freqs.forEach(f => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(f, now);
+                    
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.2);
+                });
+
+                // Sonido Gatito ("Miau" chirp frequency sweep)
+                const catOsc = ctx.createOscillator();
+                const catGain = ctx.createGain();
+                catOsc.type = 'sine';
+                catOsc.frequency.setValueAtTime(650, now + 0.4);
+                catOsc.frequency.exponentialRampToValueAtTime(1100, now + 0.7);
+                catOsc.frequency.exponentialRampToValueAtTime(800, now + 1.1);
+
+                catGain.gain.setValueAtTime(0.001, now + 0.4);
+                catGain.gain.linearRampToValueAtTime(0.15, now + 0.6);
+                catGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                catOsc.connect(catGain);
+                catGain.connect(ctx.destination);
+                catOsc.start(now + 0.4);
+                catOsc.stop(now + 1.2);
+            } catch (e) {
+                // Audio no esencial
+            }
+        }
+
+        /* ==========================================================
+           5. ANIMACIÓN PUDÚ 3D EN CANVAS (CON FALLBACK VIDEO)
+           ========================================================== */
+        // El reproductor de procesamiento es el iframe oficial de YouTube.
+        // Se conservan estos valores neutros para no cargar la antigua secuencia
+        // local de 361 fotogramas del pudÃº.
+        const puduCanvas = null;
+        const puduCtx = null;
+        const puduVideoFallback = null;
+        const PUDU_TOTAL = 0;
+        const puduFrames = [];
+        let puduLoadedCount = 0;
+        let puduFrameIndex = 0;
+        let puduLastDraw = 0;
+        const PUDU_INTERVAL = 1000 / 30; // 30 FPS
+
+        // Carga progresiva de fotogramas del Pudú
+        for (let i = 1; i <= PUDU_TOTAL; i++) {
+            const img = new Image();
+            img.src = `pudu/pudu_${String(i).padStart(3, '0')}.jpg`;
+            img.onload = () => {
+                puduLoadedCount++;
+            };
+            img.onerror = () => {
+                // Si faltan imágenes, activar fallback en video MP4
+                puduCanvas.style.display = 'none';
+                puduVideoFallback.style.display = 'block';
+            };
+            puduFrames.push(img);
+        }
+
+        function loopPudu(timestamp) {
+            if (views.processing.classList.contains('active')) {
+                if (puduLoadedCount >= 30) {
+                    if (timestamp - puduLastDraw >= PUDU_INTERVAL) {
+                        puduCtx.clearRect(0, 0, 160, 160);
+                        if (puduFrames[puduFrameIndex] && puduFrames[puduFrameIndex].complete) {
+                            puduCtx.drawImage(puduFrames[puduFrameIndex], 0, 0, 160, 160);
+                        }
+                        puduFrameIndex = (puduFrameIndex + 1) % PUDU_TOTAL;
+                        puduLastDraw = timestamp;
+                    }
+                }
+            }
+            requestAnimationFrame(loopPudu);
+        }
+        requestAnimationFrame(loopPudu);
+
+        // Frases inspiradoras de The Power of the Pudú durante el render
+        const metalMantras = [
+            "\"Respira y medita mientras el pudú y el gatito del final licúan tu video...\"",
+            "\"¡El Poder del Pudú! Destruyendo y recreando cada pixel con metal andino...\"",
+            "\"El kodkod acecha entre los fotogramas desvaneciendo las costuras espaciales...\"",
+            "\"Procesando a toda potencia sin quemar tu celular. ¡Fuerza Pudú!\"",
+            "\"¡Barsalitsuni! El gatito del final ya casi tiene listo tu video líquido...\""
+        ];
+        let mantraIdx = 0;
+        setInterval(() => {
+            if (views.processing.classList.contains('active')) {
+                mantraIdx = (mantraIdx + 1) % metalMantras.length;
+                const mantraEl = document.getElementById('metalMantra');
+                if (mantraEl) mantraEl.innerText = metalMantras[mantraIdx];
+            }
+        }, 4500);
+
+        /* ==========================================================
+           6. PIPELINE PRINCIPAL: AUDIO-REACTIVE SEAM CARVING
+           ========================================================== */
+        const startRenderBtn = document.getElementById('startRenderBtn');
+        const processStatus = document.getElementById('processStatus');
+        const progressBar = document.getElementById('progressBar');
+        const frameCounter = document.getElementById('frameCounter');
+
+        function createProcessingCanvas(width, height) {
+            if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height);
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            return canvas;
+        }
+
+        function decodeProcessingImage(bytes, type = 'image/jpeg') {
+            const blob = new Blob([bytes.buffer], { type });
+            if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+            return new Promise((resolve, reject) => {
+                const image = new Image();
+                const url = URL.createObjectURL(blob);
+                image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+                image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo decodificar un frame')); };
+                image.src = url;
+            });
+        }
+
+        function canvasToJpegBlob(canvas) {
+            if (canvas.convertToBlob) return canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+            return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo codificar un frame')), 'image/jpeg', 0.85));
+        }
+
+        // Devuelve el hilo principal al navegador entre tareas pesadas. Así
+        // Chrome puede repintar el progreso y no muestra "La página no responde".
+        function yieldToUI() {
+            if (window.scheduler && typeof window.scheduler.yield === 'function') {
+                return window.scheduler.yield();
+            }
+            return new Promise(resolve => setTimeout(resolve, 0));
+        }
+
+        // Escribir cientos de MB de una sola vez en el FS de Emscripten bloquea
+        // el hilo principal durante segundos y Chrome muestra "La página no
+        // responde". Se escribe en bloques pequeños y se cede el hilo entre
+        // bloques; el contenido y el nombre del archivo son idénticos.
+        async function writeFileChunked(session, name, bytes) {
+            const chunkSize = 4 * 1024 * 1024;
+            await session.beginWrite(name, bytes.byteLength);
+            try {
+                let position = 0;
+                while (position < bytes.byteLength) {
+                    const length = Math.min(chunkSize, bytes.byteLength - position);
+                    // Copiar cada bloque evita transferir el ArrayBuffer completo
+                    // de 320 MB: solo viajan 4 MB por mensaje.
+                    const chunk = new Uint8Array(bytes.subarray(position, position + length));
+                    await session.writeChunk(chunk);
+                    position += length;
+                    await yieldToUI();
+                }
+                await session.endWrite();
+            } catch (error) {
+                await session.unlink(name).catch(() => {});
+                throw error;
+            }
+            const stat = await session.stat(name);
+            if (!stat || stat.size !== bytes.byteLength) {
+                throw new Error('No se pudo copiar el video completo al motor FFmpeg.');
+            }
+        }
+
+        // FFmpeg.wasm 0.11 no incluye todos los decodificadores que sí tienen
+        // Chrome/Brave/Firefox (por ejemplo AV1). Cuando FFmpeg no puede leer
+        // el video, usamos el decoder nativo del navegador para producir los
+        // mismos JPEG que consume el worker de seam carving.
+        async function extractFramesWithBrowser({ session, sourceUrl, startTime, duration, fps, framePrefix }) {
+            const video = document.createElement('video');
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d', { willReadFrequently: false });
+            video.preload = 'auto';
+            video.muted = true;
+            video.playsInline = true;
+            video.src = sourceUrl;
+
+            await new Promise((resolve, reject) => {
+                const onLoaded = () => { cleanup(); resolve(); };
+                const onError = () => { cleanup(); reject(new Error('El navegador no pudo decodificar el video.')); };
+                const cleanup = () => {
+                    video.removeEventListener('loadedmetadata', onLoaded);
+                    video.removeEventListener('error', onError);
+                };
+                video.addEventListener('loadedmetadata', onLoaded, { once: true });
+                video.addEventListener('error', onError, { once: true });
+                video.load();
+            });
+
+            const frameW = video.videoWidth | 0;
+            const frameH = video.videoHeight | 0;
+            if (frameW < 2 || frameH < 2) throw new Error('El navegador no obtuvo dimensiones válidas del video.');
+            canvas.width = frameW;
+            canvas.height = frameH;
+
+            const frameCount = Math.max(1, Math.ceil(duration * fps));
+            const frames = [];
+            const seekTo = (time) => new Promise((resolve, reject) => {
+                let settled = false;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    resolve();
+                };
+                const fail = () => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(new Error('El navegador no pudo posicionar el video.'));
+                };
+                const cleanup = () => {
+                    video.removeEventListener('seeked', finish);
+                    video.removeEventListener('error', fail);
+                };
+                video.addEventListener('seeked', finish, { once: true });
+                video.addEventListener('error', fail, { once: true });
+                video.currentTime = Math.max(0, Math.min(time, Math.max(0, video.duration - 0.001)));
+            });
+
+            try {
+                for (let index = 0; index < frameCount; index++) {
+                    await seekTo(startTime + index / fps);
+                    context.drawImage(video, 0, 0, frameW, frameH);
+                    const blob = await canvasToJpegBlob(canvas);
+                    const bytes = new Uint8Array(await blob.arrayBuffer());
+                    const frameName = `${framePrefix}${String(index + 1).padStart(5, '0')}.jpg`;
+                    await session.writeFile(frameName, bytes);
+                    frames.push(frameName);
+                    if (index % Math.max(1, Math.floor(fps / 2)) === 0) {
+                        const percent = 25 + Math.round((index / frameCount) * 15);
+                        progressBar.value = percent;
+                        frameCounter.innerText = `${percent}%`;
+                        updateBackgroundKeepAlive(percent, 'Extrayendo fotogramas con el navegador...');
+                    }
+                    await yieldToUI();
+                }
+            } finally {
+                video.pause();
+                video.removeAttribute('src');
+                video.load();
+            }
+            return { frames, frameW, frameH };
+        }
+
+        startRenderBtn.onclick = async () => {
+            const btn = document.getElementById('startRenderBtn');
+            if (btn) btn.disabled = true;
+            let finalSession = null;
+            let finalSessionPromise = null;
+            let inputSession = null;
+            stopYouTubePlayback();
+            switchView('processing');
+            if (isFirefoxBrowser) {
+                processStatus.innerText = 'Mientras se renderiza, conoce al gato barsalitsuni y su historia. Apreta play';
+                await waitForFirefoxYouTubePlay();
+            } else {
+                startYouTubePlayback();
+            }
+            await startBackgroundKeepAlive();
+
+            // Cada generación usa nombres temporales propios para que ningún
+            // frame, audio, outro o MP4 anterior pueda entrar al render nuevo.
+            const renderJob = `upload_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const inputName = `${renderJob}_input.mp4`;
+            const audioName = `${renderJob}_audio.raw`;
+            const audioWavName = `${renderJob}_audio.wav`;
+            const processedAudioName = `${renderJob}_processed_audio.wav`;
+            const framePrefix = `${renderJob}_f_`;
+            const outputFramePrefix = `${renderJob}_v_`;
+            const outroName = `${renderJob}_outro.webm`;
+            const outputName = `${renderJob}_out.mp4`;
+            const previousFinalVideo = document.getElementById('finalVideo');
+            if (window._lastUploadVideoUrl) {
+                URL.revokeObjectURL(window._lastUploadVideoUrl);
+                window._lastUploadVideoUrl = null;
+            }
+            if (previousFinalVideo) {
+                previousFinalVideo.pause();
+                previousFinalVideo.removeAttribute('src');
+                previousFinalVideo.load();
+            }
+            finalVideoBlob = null;
+            finalVideoFile = null;
+
+            try {
+                processStatus.innerText = "Cargando motor FFmpeg...";
+                progressBar.value = 5;
+                frameCounter.innerText = "5%";
+
+                // El video se procesa en un Worker: ni la copia de cientos de
+                // MB ni ffmpeg.run bloquean el hilo principal.
+                pipelineRunCount = 0;
+                inputSession = await createFFmpegWorkerSession();
+                // Se carga en paralelo con la extracción de audio/frames para
+                // que el ensamblado final ya esté listo cuando se necesite.
+                finalSessionPromise = createFinalAssemblyWorker();
+                finalSessionPromise.catch(() => {});
+
+                const startTime = parseFloat(startR.value);
+                const duration = Math.max(0.5, parseFloat(endR.value) - startTime);
+                const [baseW, baseH] = document.getElementById('resSelect').value.split('|').map(Number);
+                
+                // La salida del exportador siempre es vertical. La proporción
+                // original se conserva hasta que el worker aplica seam carving.
+                const targetW = Math.min(baseW, baseH);
+                const targetH = Math.max(baseW, baseH);
+
+                const strength = parseInt(document.getElementById('strengthRange').value) / 100;
+                const axisMode = document.getElementById('axisSelect').value;
+                const polarity = document.getElementById('polaritySelect').value;
+                const smoothMode = document.getElementById('smoothSelect').value;
+                const fps = parseInt(document.getElementById('fpsSelect').value);
+                const applyPitchShift = document.getElementById('pitchShiftCheck').checked;
+
+                // Escribir video de entrada en FS virtual de FFmpeg directamente desde memoria
+                processStatus.innerText = "Leyendo archivo de video...";
+                if (!selectedVideoBytes || !selectedVideoBytes.byteLength) {
+                    throw new Error('El video seleccionado ya no está disponible. Vuelve a elegirlo.');
+                }
+                await writeFileChunked(inputSession, inputName, selectedVideoBytes);
+                const inputStat = await inputSession.stat(inputName);
+                if (!inputStat || !inputStat.size) {
+                    throw new Error('FFmpeg no pudo leer el archivo de video seleccionado.');
+                }
+
+                // 1. Extraer audio crudo
+                processStatus.innerText = "Extrayendo y analizando pista de audio...";
+                progressBar.value = 15;
+                updateBackgroundKeepAlive(15, "Analizando audio...");
+
+                let hasAudio = false;
+                let extractedAudioData = null;
+                let audioInfo = { data: null, detected: false, gain: 1, db: 0 };
+                // Se conserva en memoria el último buffer de audio válido para
+                // que el ensamblado final no dependa de que el archivo siga
+                // existiendo en el FS virtual del worker de entrada.
+                let audioBytesForFinal = null;
+                try {
+                    await inputSession.unlink(audioName);
+                    await runPipelineFFmpeg(inputSession, [inputName, audioName],
+                        '-threads', '0',
+                        '-i', inputName,
+                        '-ss', startTime.toString(),
+                        '-t', duration.toString(),
+                        '-map', '0:a:0?',
+                        '-vn',
+                        '-ar', '44100',
+                        '-ac', '2',
+                        '-f', 's16le',
+                        audioName
+                    );
+                    const audioEntries = await inputSession.readdir('/');
+                    if (audioEntries.includes(audioName)) {
+                        const candidate = await inputSession.readFile(audioName);
+                        if (candidate && candidate.byteLength >= 2) {
+                            audioInfo = normalizePcmAudio(candidate);
+                            if (audioInfo.detected) {
+                                extractedAudioData = audioInfo.data;
+                                await inputSession.writeFile(audioName, extractedAudioData);
+                                audioBytesForFinal = extractedAudioData;
+                                hasAudio = true;
+                            }
+                        }
+                    }
+                } catch (audioErr) {
+                    console.warn("Video sin audio o extracción fallida, usando ritmo sintético:", audioErr);
+                }
+
+                // 2. Extraer fotogramas conservando exactamente la proporción de entrada.
+                // El seam carving será quien transforme cualquier proporción a 9:16.
+                processStatus.innerText = `Extrayendo fotogramas a ${fps} FPS...`;
+                progressBar.value = 25;
+                updateBackgroundKeepAlive(25, "Extrayendo fotogramas...");
+
+                let frames = [];
+                let frameW = 0;
+                let frameH = 0;
+                let procW = 0;
+                let procH = 0;
+                let ffmpegFrameError = null;
+                const detectedCodec = detectMp4VideoCodec(selectedVideoBytes);
+                if (canFFmpegDecodeVideo(selectedVideoBytes)) {
+                    try {
+                        await runPipelineFFmpeg(inputSession, [inputName, audioName],
+                            '-threads', '0',
+                            '-ss', startTime.toString(),
+                            '-t', duration.toString(),
+                            '-i', inputName,
+                            '-map', '0:v:0',
+                            '-an',
+                            '-vf', `fps=${fps},setsar=1`,
+                            '-q:v', '2',
+                            '-f', 'image2',
+                            `${framePrefix}%05d.jpg`
+                        );
+                        frames = (await inputSession.readdir('/')).filter(f => f.startsWith(framePrefix)).sort();
+                    } catch (frameError) {
+                        ffmpegFrameError = frameError;
+                        console.warn('FFmpeg no pudo decodificar el video; se usará el decoder del navegador:', frameError);
+                        await inputSession.reset([inputName, audioName]);
+                    }
+                } else {
+                    console.info(`Códec ${detectedCodec} no soportado por ffmpeg.wasm; se decodifica con el navegador.`);
+                }
+
+                if (frames.length > 0) {
+                    const firstBitmap = await decodeProcessingImage(await inputSession.readFile(frames[0]));
+                    frameW = firstBitmap.width | 0;
+                    frameH = firstBitmap.height | 0;
+                    if (typeof firstBitmap.close === 'function') firstBitmap.close();
+                } else {
+                    for (const entry of await inputSession.readdir('/')) {
+                        if (entry.startsWith(framePrefix)) {
+                            await inputSession.unlink(entry);
+                        }
+                    }
+                    processStatus.innerText = 'FFmpeg no admite este códec; extrayendo con el navegador...';
+                    const browserFrames = await extractFramesWithBrowser({
+                        session: inputSession,
+                        sourceUrl: selectedPreviewUrl,
+                        startTime,
+                        duration,
+                        fps,
+                        framePrefix
+                    });
+                    frames = browserFrames.frames;
+                    frameW = browserFrames.frameW;
+                    frameH = browserFrames.frameH;
+                }
+                if (frames.length === 0) {
+                    throw ffmpegFrameError || new Error('No se extrajeron fotogramas del video.');
+                }
+                if (frameW < 2 || frameH < 2) throw new Error('El video produjo fotogramas con dimensiones inválidas.');
+
+                // Procesar a la resolución de salida evita mover y deformar
+                // millones de píxeles de más cuando el archivo original es
+                // 1080x1920 pero la salida pedida es 720x1280.
+                const processScale = Math.min(1, targetW / frameW, targetH / frameH);
+                procW = Math.max(16, Math.round(frameW * processScale));
+                procH = Math.max(16, Math.round(frameH * processScale));
+
+                // Analizar envolvente multibanda del audio (v2) o generar ritmo sintético
+                let rawAudioLevels = [];
+                let audioBands = null;
+                if (hasAudio && extractedAudioData) {
+                    if (typeof window.analyzeAudioForVideo === 'function') {
+                        const pcm16 = new Int16Array(
+                            extractedAudioData.buffer,
+                            extractedAudioData.byteOffset,
+                            Math.floor(extractedAudioData.byteLength / 2)
+                        );
+                        const nSamples = Math.floor(pcm16.length / 2);
+                        const monoF32 = new Float32Array(nSamples);
+                        for (let si = 0; si < nSamples; si++) {
+                            monoF32[si] = (pcm16[si * 2] + pcm16[si * 2 + 1]) * (0.5 / 32768);
+                        }
+                        audioBands = window.analyzeAudioForVideo(monoF32, 44100, frames.length);
+                        rawAudioLevels = audioBands.map(b => b.rms);
+                    } else {
+                        rawAudioLevels = computeAudioEnvelope(extractedAudioData, fps, frames.length);
+                    }
+                    showToast(`🔊 Audio v2 analizado y normalizado (+${audioInfo.db.toFixed(1)} dB)`, 4500);
+                } else {
+                    hasAudio = false;
+                    showToast('⚠️ No se detectó audio en el video; se usará ritmo sintético.', 5000);
+                    const framesPerBeat = Math.max(1, Math.round(fps * 60 / 130)); // 130 BPM
+                    for (let i = 0; i < frames.length; i++) {
+                        const beatPos = (i % framesPerBeat) / framesPerBeat;
+                        const pulse = Math.pow(Math.max(0, 1 - beatPos * 2.2), 2);
+                        rawAudioLevels.push(pulse);
+                    }
+                    await inputSession.unlink(audioName);
+                    const silentAudio = new Uint8Array(frames.length * Math.floor(44100 / fps) * 4);
+                    await inputSession.writeFile(audioName, silentAudio);
+                    audioBytesForFinal = silentAudio;
+                }
+                const audioLevels = (smoothMode === 'smooth') ? smoothAudioCurve(rawAudioLevels, 1) : rawAudioLevels;
+                let dynamicStates = null;
+                if (window.LRSeamCarving && typeof window.LRSeamCarving.createAudioVisualDynamics === 'function') {
+                    const dyn = window.LRSeamCarving.createAudioVisualDynamics();
+                    dynamicStates = new Array(frames.length);
+                    const dtStep = 1 / Math.max(1, fps);
+                    for (let di = 0; di < frames.length; di++) {
+                        const band = audioBands ? audioBands[di] : (audioLevels[di] || 0);
+                        dynamicStates[di] = dyn.step(band, dtStep);
+                    }
+                }
+
+                // Opcional: Procesar pitch shift líquido en el audio
+                let audioInputArgs = ['-f', 's16le', '-ar', '44100', '-ac', '2', '-i', audioName];
+                if (applyPitchShift && hasAudio) {
+                    processStatus.innerText = "Aplicando Pitch Shift Líquido al audio...";
+                    try {
+                        // El audio crudo ya está en memoria: no hace falta un
+                        // tercer comando FFmpeg para convertirlo a WAV.
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        const actx = new AudioCtx();
+                        const pcm = new Int16Array(
+                            extractedAudioData.buffer,
+                            extractedAudioData.byteOffset,
+                            Math.floor(extractedAudioData.byteLength / 2)
+                        );
+                        const frameCount = Math.floor(pcm.length / 2);
+                        const decoded = actx.createBuffer(2, frameCount, 44100);
+                        const left = decoded.getChannelData(0);
+                        const right = decoded.getChannelData(1);
+                        for (let i = 0; i < frameCount; i++) {
+                            left[i] = pcm[i * 2] / 32768;
+                            right[i] = pcm[i * 2 + 1] / 32768;
+                        }
+                        const shifted = await applyLiquidPitchShift(decoded, actx, strength * 1.5);
+                        normalizeAudioBuffer(shifted);
+                        const shiftedWavBlob = bufferToWav(shifted);
+                        const shiftedBytes = new Uint8Array(await shiftedWavBlob.arrayBuffer());
+                        await inputSession.writeFile(processedAudioName, shiftedBytes);
+                        audioBytesForFinal = shiftedBytes;
+                        audioInputArgs = ['-i', processedAudioName];
+                        if (actx.close) await actx.close();
+                    } catch (pitchErr) {
+                        console.warn('Pitch shift no disponible, se conserva el audio original:', pitchErr);
+                    }
+                }
+
+                // 3. Reactor Líquido: Web Workers Pool para Seam Carving
+                processStatus.innerText = `Reactor Seam Carving activo (0/${frames.length})...`;
+                let completedFrames = 0;
+                let engineLabel = '';
+                const pool = LRExportPool.create({
+                    total: frames.length,
+                    getTask: async (idx) => {
+                        await yieldToUI();
+                        const frameBytes = await inputSession.readFile(frames[idx]);
+                        const bitmap = await decodeProcessingImage(frameBytes);
+                        const canvas = createProcessingCanvas(procW, procH);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(bitmap, 0, 0, procW, procH);
+                        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+                        const imgData = ctx.getImageData(0, 0, procW, procH);
+                        await yieldToUI();
+
+                        // Cálculo de deformación basado en acoplamiento audiovisual no lineal (Van der Pol + Kuramoto)
+                        const dynState = dynamicStates ? dynamicStates[idx] : null;
+                        const baseVol = dynState ? dynState.amplitude : (audioLevels[idx] || 0);
+                        const vol = Math.pow(Math.max(0, Math.min(1, baseVol)), 0.62);
+                        const reactiveFactor = (polarity === 'positive') ? vol : (1.0 - vol);
+                        const deformAmount = Math.min(0.84, strength * (0.14 + reactiveFactor * 0.82));
+                        const hRatio = dynState ? Math.max(0.75, Math.min(1.25, 0.85 + dynState.horizontalGain * 0.35)) : 1.0;
+                        const vRatio = dynState ? Math.max(0.75, Math.min(1.25, 0.85 + dynState.verticalGain * 0.35)) : 1.0;
+
+                        let tW = targetW;
+                        let tH = targetH;
+                        if (axisMode === 'horizontal') {
+                            tW = Math.max(16, Math.round(targetW * (1.0 - Math.min(0.86, deformAmount * hRatio) * 0.65)));
+                        } else if (axisMode === 'vertical') {
+                            tH = Math.max(16, Math.round(targetH * (1.0 - Math.min(0.86, deformAmount * vRatio) * 0.65)));
+                        } else if (axisMode === 'dual') {
+                            tW = Math.max(16, Math.round(targetW * (1.0 - Math.min(0.86, deformAmount * hRatio) * 0.55)));
+                            tH = Math.max(16, Math.round(targetH * (1.0 - Math.min(0.86, deformAmount * vRatio) * 0.40)));
+                        }
+                        return { pixels: imgData.data.buffer, width: procW, height: procH, targetW: tW, targetH: tH };
+                    },
+                    onResult: async (idx, res) => {
+                        await yieldToUI();
+                        const outCanvas = createProcessingCanvas(targetW, targetH);
+                        const tempCanvas = createProcessingCanvas(res.w, res.h);
+                        tempCanvas.getContext('2d').putImageData(new ImageData(res.pixels, res.w, res.h), 0, 0);
+                        outCanvas.getContext('2d').drawImage(tempCanvas, 0, 0, targetW, targetH);
+
+                        const jpegBlob = await canvasToJpegBlob(outCanvas);
+                        await yieldToUI();
+                        const paddedIndex = idx.toString().padStart(5, '0');
+                        // Envío directo al worker del ensamblado: nada de bytes
+                        // vuelve al FS principal ni se acumula en un array.
+                        finalSession = await finalSessionPromise;
+                        const frameBuffer = await jpegBlob.arrayBuffer();
+                        await finalSession.sendFile(`${outputFramePrefix}${paddedIndex}.jpg`, frameBuffer);
+                        await inputSession.unlink(frames[idx]);
+                        await yieldToUI();
+
+                        completedFrames++;
+                        const pct = Math.round(30 + (completedFrames / frames.length) * 55);
+                        progressBar.value = pct;
+                        frameCounter.innerText = `${pct}% (${completedFrames}/${frames.length})`;
+                        processStatus.innerText = `Reactor Seam Carving: ${completedFrames}/${frames.length}` + (engineLabel ? ` · ${engineLabel}` : '');
+                        updateBackgroundKeepAlive(pct, `${completedFrames}/${frames.length} frames`);
+                    },
+                    onStatus: (text) => { engineLabel = text; }
+                });
+                try { await pool.done; } finally { pool.stop(); }
+
+                // 4. Ensamblar video final con audio
+                processStatus.innerText = "Ensamblando video y audio final con H.264...";
+                progressBar.value = 90;
+                updateBackgroundKeepAlive(90, "Ensamblando video...");
+
+                finalSession = await finalSessionPromise;
+                await ensureOutroAsset(outroName, finalSession);
+                // El gato se superpone con transparencia sobre una copia
+                // congelada del último frame del video ya renderizado.
+                const outroDuration = 8.5;
+                const mainDuration = frames.length / fps;
+                const transitionDuration = Math.min(0.65, Math.max(0.1, mainDuration / 2));
+                const transitionOffset = Math.max(0, mainDuration - transitionDuration);
+                const outroHoldDuration = Math.max(0, outroDuration - transitionDuration);
+                const outroFilter = [
+                    `[0:v]setpts=PTS-STARTPTS,fps=${fps},scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,settb=AVTB,tpad=stop_mode=clone:stop_duration=${outroHoldDuration}[mainv]`,
+                    `[2:v]format=rgba,colorkey=0x000000:0.18:0.08,fps=${fps},scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=black@0,fade=t=in:st=0:d=${transitionDuration}:alpha=1,setpts=PTS-STARTPTS+${transitionOffset}/TB[outroLayer]`,
+                    `[mainv][outroLayer]overlay=x=0:y=0:format=auto:eof_action=pass:repeatlast=0[v]`,
+                    `[1:a]aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo[maina]`,
+                    `[2:a]aresample=async=1:first_pts=0,asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo[outroa]`,
+                    `[maina][outroa]acrossfade=d=${transitionDuration}:c1=tri:c2=tri[a]`
+                ].join(';');
+
+                const finalArgs = [
+                    '-framerate', fps.toString(),
+                    '-i', `${outputFramePrefix}%05d.jpg`,
+                    ...audioInputArgs,
+                    '-i', outroName,
+                    '-filter_complex', outroFilter,
+                    '-map', '[v]',
+                    '-map', '[a]',
+                    '-threads', '0',
+                    '-c:v', 'libx264',
+                    '-preset', 'ultrafast',
+                    '-pix_fmt', 'yuv420p',
+                    '-r', fps.toString(),
+                    '-c:a', 'aac',
+                    '-b:a', '192k',
+                    '-shortest',
+                    '-movflags', '+faststart',
+                    outputName
+                ];
+
+                // Los frames y el outro ya están en el worker de ensamblado.
+                // El audio se reutiliza desde memoria: releer el FS del worker
+                // de entrada podía fallar si el motor se reinició o si la pista
+                // nunca llegó a crearse ("readFile ..._audio.raw no existe").
+                const audioInputName = audioInputArgs[audioInputArgs.length - 1];
+                let audioBytes = audioBytesForFinal;
+                if (!audioBytes || !audioBytes.byteLength) {
+                    try {
+                        const stat = await inputSession.stat(audioInputName);
+                        if (stat && stat.size) audioBytes = await inputSession.readFile(audioInputName);
+                    } catch (readErr) {
+                        console.warn('No se pudo releer el audio del FS; se genera silencio:', readErr);
+                    }
+                }
+                if (!audioBytes || !audioBytes.byteLength) {
+                    const silentSamples = Math.max(1, Math.round(frames.length / fps * 44100));
+                    audioBytes = new Uint8Array(silentSamples * 4);
+                }
+                await finalSession.sendFile(audioInputName, audioBytes);
+                const assembledBytes = await finalSession.run(finalArgs, outputName);
+
+                progressBar.value = 100;
+                frameCounter.innerText = "100%";
+                processStatus.innerText = "¡Video generado con éxito!";
+
+                // 5. Preparar vistas con el MP4 devuelto por el worker
+                const finalBytes = assembledBytes;
+                finalVideoBlob = new Blob([finalBytes], { type: 'video/mp4' });
+                finalVideoFile = new File([finalVideoBlob], "procesado por powerpudu.com.mp4", { type: 'video/mp4' });
+
+                const finalUrl = URL.createObjectURL(finalVideoBlob);
+                window._lastUploadVideoUrl = finalUrl;
+                const finalVideoEl = document.getElementById('finalVideo');
+                finalVideoEl.src = finalUrl;
+                finalVideoEl.play().catch(() => {});
+
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.href = finalUrl;
+                downloadBtn.download = 'procesado por powerpudu.com.mp4';
+
+                // Limpieza de los pocos archivos que quedaron en el worker de
+                // entrada. Los frames ya se eliminaron uno a uno y el outro
+                // pertenece al worker de ensamblado, que se cierra al terminar.
+                try {
+                    for (const name of [inputName, audioName, audioWavName, processedAudioName]) {
+                        if (inputSession) await inputSession.unlink(name);
+                        await yieldToUI();
+                    }
+                } catch(e) {}
+
+                stopBackgroundKeepAlive(true);
+                switchView('result');
+                showToast("⚡ ¡Video Barsalitsuni renderizado con éxito!");
+
+            } catch (err) {
+                console.error("Error en render:", err);
+                stopBackgroundKeepAlive(false);
+                alert("Ocurrió un error durante el procesamiento: " + err.message);
+                switchView('edit');
+            } finally {
+                if (inputSession) {
+                    try { inputSession.close(); } catch (e) {}
+                }
+                if (finalSessionPromise) {
+                    finalSessionPromise.then(session => {
+                        try { session.close(); } catch (e) {}
+                    }).catch(() => {});
+                }
+                const btn = document.getElementById('startRenderBtn');
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        /* ==========================================================
+           7. ANÁLISIS Y SUAVIZADO DE AUDIO
+           ========================================================== */
+        function computeAudioEnvelope(uint8Data, fps, totalFrames) {
+            // Construcción segura de Int16Array respetando byteOffset
+            const samples = new Int16Array(
+                uint8Data.buffer,
+                uint8Data.byteOffset,
+                Math.floor(uint8Data.byteLength / 2)
+            );
+
+            const samplesPerFrame = Math.max(1, samples.length / Math.max(1, totalFrames));
+            const rmsLevels = [];
+
+            for (let i = 0; i < totalFrames; i++) {
+                const start = Math.floor(i * samplesPerFrame);
+                const end = Math.min(samples.length, Math.max(start + 1, Math.floor((i + 1) * samplesPerFrame)));
+                let sum = 0;
+                let count = 0;
+
+                for (let k = start; k < end; k++) {
+                    const s = samples[k];
+                    sum += s * s;
+                    count++;
+                }
+
+                const rms = (count > 0) ? Math.sqrt(sum / count) : 0;
+                rmsLevels.push(rms);
+            }
+
+            // Normalización 0.0 a 1.0
+            return window.LRSeamCarving.shapeAudioEnvelope(rmsLevels);
+        }
+
+        function smoothAudioCurve(raw, radius = 2) {
+            const len = raw.length;
+            const smoothed = new Float32Array(len);
+            for (let i = 0; i < len; i++) {
+                const start = Math.max(0, i - radius);
+                const end = Math.min(len - 1, i + radius);
+                let sum = 0;
+                let count = 0;
+                for (let j = start; j <= end; j++) {
+                    sum += raw[j];
+                    count++;
+                }
+                smoothed[i] = sum / count;
+            }
+            return smoothed;
+        }
+
+        /* ==========================================================
+           8. COMPARTIR / DESCARGAR / SPOTIFY
+           ========================================================== */
+        const nativeShareBtn = document.getElementById('nativeShareBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        nativeShareBtn.onclick = async () => {
+            if (!finalVideoFile) return;
+
+            const shareData = {
+                title: 'Barsalitsuni Video Generator',
+                text: 'Video hecho con Barsalitsuni Video Generator. Escucha a The Power Of The Pudú: https://open.spotify.com/search/The%20Power%20of%20the%20Pud%C3%BA 🦌⚡🐾',
+                files: [finalVideoFile]
+            };
+
+            if (navigator.canShare && navigator.canShare({ files: [finalVideoFile] })) {
+                try {
+                    await navigator.share(shareData);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.warn("Share error:", err);
+                    }
+                }
+            } else if (navigator.share) {
+                // Fallback sin archivo (algunos navegadores desktop)
+                try {
+                    await navigator.share({
+                        title: shareData.title,
+                        text: shareData.text,
+                        url: window.location.href
+                    });
+                } catch (err) {}
+            } else {
+                // Descarga automática en navegadores sin Web Share
+                document.getElementById('downloadBtn').click();
+                showToast("💾 Video descargado. ¡Listo para subir a tus redes!");
+            }
+        };
+
+        restartBtn.onclick = () => {
+            stopYouTubePlayback();
+            document.getElementById('finalVideo').pause();
+            if (window._lastUploadVideoUrl) {
+                URL.revokeObjectURL(window._lastUploadVideoUrl);
+                window._lastUploadVideoUrl = null;
+            }
+            document.getElementById('finalVideo').removeAttribute('src');
+            document.getElementById('finalVideo').load();
+            selectedFile = null;
+            selectedBlob = null;
+            selectedVideoBytes = null;
+            if (selectedPreviewUrl) {
+                URL.revokeObjectURL(selectedPreviewUrl);
+                selectedPreviewUrl = null;
+            }
+            finalVideoBlob = null;
+            finalVideoFile = null;
+            videoInput.value = "";
+            switchView('start');
+        };
+
+    </script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js",
+        "three/addons/": "/vendor/three/"
+      }
+    }
+    </script>
+    <script src="physical-ui.js?v=20"></script>
+    <script type="module" src="glass-ui.js?v=10"></script>
+</body>
+
+</html>

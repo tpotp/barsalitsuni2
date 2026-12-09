@@ -1,0 +1,153 @@
+/* =====================================================================
+   BARSALITSUNI - Capa fisica 3D (relieve extruido + transiciones)
+   Se carga DESPUES de style.css. Todo va acotado a body.p3d-index (generador)
+   y body.p3d-rt (camara realtime). La camara (canvas/video) nunca se transforma.
+   ===================================================================== */
+
+@property --d    { syntax:'<length>'; inherits:false; initial-value:6px; }
+@property --lift { syntax:'<length>'; inherits:false; initial-value:0px; }
+
+/* ---------- Escenario de los "fantasmas" (boton que sale volando) ---------- */
+#p3d-stage{
+  position:fixed; inset:0; z-index:9999; pointer-events:none;
+  perspective:900px; perspective-origin:50% 45%;
+}
+#p3d-stage > *{
+  position:fixed; margin:0 !important; pointer-events:none !important;
+  transition:none !important; will-change:transform,opacity;
+  transform-style:preserve-3d; backface-visibility:visible;
+}
+body.p3d-leaving{pointer-events:none}
+
+/* =====================================================================
+   GENERADOR (index.html)
+   ===================================================================== */
+body.p3d-index{ --spring:cubic-bezier(.3,1.55,.5,1); }
+
+/* Sin la animacion plana vieja: ahora la transicion es 3D (physical3d.js) */
+body.p3d-index .view,
+body.p3d-index .view.active{ animation:none !important; }
+
+/* La vista que se va queda visible encima mientras vuela */
+body.p3d-index .view.p3d-out{
+  display:flex !important; position:absolute; z-index:3; pointer-events:none;
+  overflow:hidden; height:auto;
+  left:16px; right:16px;
+  top:calc(12px + var(--safe-t,0px)); bottom:calc(14px + var(--safe-b,0px));
+}
+
+/* Cadena preserve-3d: cada capa y sus contenedores comparten profundidad */
+body.p3d-index .view > *,
+body.p3d-index .hero,
+body.p3d-index .modes,
+body.p3d-index .steps,
+body.p3d-index .btn-group,
+body.p3d-index .btn-row,
+body.p3d-index .controls-grid,
+body.p3d-index .field,
+body.p3d-index .field-grid,
+body.p3d-index .toggle-row,
+body.p3d-index .control-item,
+body.p3d-index .trimmer-card,
+body.p3d-index .mode-text{ transform-style:preserve-3d; }
+
+/* ---------- Pieza fisica: placa con grosor (extrusion) ---------- */
+body.p3d-index .p3d{
+  --d:8px; --lift:0px; --ex:10,7,5;
+  position:relative; overflow:visible;
+  transform-style:preserve-3d;
+  transform:translate3d(0,calc(8px - var(--d)),var(--lift));
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  transition:--d .34s var(--spring), --lift .34s var(--spring), border-color .18s, filter .18s;
+  box-shadow:
+    0 calc(var(--d) * .1667) 0 rgb(var(--ex)),
+    0 calc(var(--d) * .3333) 0 rgb(var(--ex)),
+    0 calc(var(--d) * .5)    0 rgb(var(--ex)),
+    0 calc(var(--d) * .6667) 0 rgb(var(--ex)),
+    0 calc(var(--d) * .8333) 0 rgb(var(--ex)),
+    0 var(--d) 0 rgb(var(--ex)),
+    0 calc(var(--d) + 12px) 26px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,244,215,.16);
+}
+
+/* Grosores y colores de canto por tipo */
+body.p3d-index .card,
+body.p3d-index .trimmer-card,
+body.p3d-index .preset-card,
+body.p3d-index .keepalive-banner{ --d:9px; --ex:8,6,4; }
+body.p3d-index .mode-card{ --d:11px; --lift:10px; --ex:9,6,4; }
+body.p3d-index .mode-card.mode-vid{ --ex:10,22,9; }
+body.p3d-index .mode-card.mode-live{ --ex:38,9,14; }
+body.p3d-index .steps > div{ --d:6px; --lift:6px; --ex:8,6,4; }
+body.p3d-index .control-item{ --d:4px; --ex:6,5,3; }
+body.p3d-index .btn{ --d:6px; --lift:8px; --ex:4,70,50; }
+body.p3d-index .btn-gold{ --ex:92,56,22; }
+body.p3d-index .btn-crimson{ --ex:104,18,32; }
+body.p3d-index .btn-outline{ --ex:8,6,4; }
+body.p3d-index .btn-sm{ --d:4px; }
+
+/* Piezas que flotan sobre su placa: paralaje real al inclinar */
+body.p3d-index .mode-card .mode-icon{ transform:translateZ(26px); }
+body.p3d-index .mode-card .mode-text{ transform:translateZ(14px); }
+body.p3d-index .mode-card .mode-go{ transform:translateZ(20px); }
+body.p3d-index .steps > div b{ transform:translateZ(12px); }
+body.p3d-index .card-title,
+body.p3d-index .trimmer-label{ transform:translateZ(8px); }
+
+/* La cinta diagonal necesitaba overflow:hidden; ahora es una etiqueta 3D */
+body.p3d-index .mode-ribbon{
+  top:10px; right:12px; transform:translateZ(30px);
+  padding:3px 10px; border-radius:99px; font-size:.56rem;
+  box-shadow:0 2px 0 rgba(90,40,0,.9), 0 6px 10px rgba(0,0,0,.45);
+}
+
+/* Estados fisicos: el boton se eleva al pasar el mouse y se hunde al pulsar */
+@media (hover:hover){
+  body.p3d-index .btn.p3d:hover,
+  body.p3d-index .mode-card.p3d:hover{ --d:12px; --lift:20px; filter:brightness(1.06); }
+}
+body.p3d-index .btn.p3d:active,
+body.p3d-index .mode-card.p3d:active{
+  --d:1px; --lift:-3px; filter:brightness(.94);
+  transition-duration:.07s, .07s, .18s, .18s;
+}
+body.p3d-index .btn.p3d:disabled{ --d:2px; --lift:0px; filter:grayscale(.4) brightness(.8); }
+
+/* Sliders y selects son controles 2D de verdad: sin desplazamientos raros */
+body.p3d-index select,
+body.p3d-index input[type=range]{ transform:none; }
+
+/* =====================================================================
+   CAMARA REALTIME (realtime.html)
+   Solo relieve estatico en botones: sin capas nuevas sobre el canvas,
+   sin transformaciones continuas, sin filtros. Cero costo de render.
+   ===================================================================== */
+body.p3d-rt :is(.btn,.hdrBtn,.simBtn,#cameraSwitch,.back-home,.share-btn):not(.on):not(.recording):not(:disabled){
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.72),
+    0 2px 0 rgba(0,0,0,.66),
+    0 3px 0 rgba(0,0,0,.6),
+    0 6px 9px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.1) !important;
+  transform:translateY(-1px);
+  transition:transform .24s cubic-bezier(.3,1.55,.5,1), box-shadow .24s cubic-bezier(.3,1.55,.5,1), background .18s, border-color .18s;
+}
+body.p3d-rt :is(.btn,.hdrBtn,.simBtn,#cameraSwitch,.back-home,.share-btn):not(.on):not(.recording):not(:disabled):active{
+  transform:translateY(2px) !important;
+  box-shadow:0 1px 0 rgba(0,0,0,.7), 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(0,0,0,.35) !important;
+  transition-duration:.06s;
+}
+body.p3d-rt :is(.btn,.hdrBtn).on{ transform:translateY(1px); }
+
+/* Ventanas modales: placas con grosor (el tilt solo se aplica a ellas, nunca al canvas) */
+body.p3d-rt #exportBox,
+body.p3d-rt #cameraPermissionBox{
+  box-shadow:
+    0 2px 0 #0b0704, 0 4px 0 #0b0704, 0 6px 0 #0a0603, 0 8px 0 #090502,
+    0 26px 60px rgba(0,0,0,.65),
+    0 0 60px rgba(201,238,99,.07) !important;
+}
+
+@media (prefers-reduced-motion:reduce){
+  body.p3d-index .p3d{ transition:none; }
+}

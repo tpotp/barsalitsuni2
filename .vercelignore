@@ -1,0 +1,7 @@
+OLD/
+INICIAR SERVER.txt
+node_modules/
+*.pem
+*.rar
+*.zip
+*.bak

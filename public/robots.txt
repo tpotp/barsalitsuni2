@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://barsalitsuni.pudupower.com/sitemap.xml

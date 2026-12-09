@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "type": "rich",
+  "provider_name": "Barsalitsuni Generator",
+  "provider_url": "https://barsalitsuni.pudupower.com",
+  "title": "Barsalitsuni Generator — Interactive Pudú Mutation",
+  "author_name": "Pudú Power Ecosystem",
+  "author_url": "https://barsalitsuni.pudupower.com",
+  "cache_age": 86400,
+  "width": 640,
+  "height": 360,
+  "thumbnail_url": "https://barsalitsuni.pudupower.com/og-preview.png",
+  "thumbnail_width": 1200,
+  "thumbnail_height": 630,
+  "html": "<iframe src=\"https://barsalitsuni.pudupower.com/embed.html?source=oembed\" width=\"640\" height=\"360\" frameborder=\"0\" allow=\"autoplay; clipboard-write; web-share\" allowfullscreen loading=\"lazy\" title=\"Barsalitsuni Generator\"></iframe>"
+}
