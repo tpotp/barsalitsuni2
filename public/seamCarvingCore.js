@@ -1696,6 +1696,17 @@ function shapeAudioEnvelope(levels) { var n = levels ? levels.length : 0; var va
       }
     }
 
+    if (opts.prevMesh && opts.prevMesh.ux && opts.prevMesh.ux.length === V) {
+      var pUx = opts.prevMesh.ux, pUy = opts.prevMesh.uy;
+      for (v = 0; v < V; v++) {
+        if (!fixedX[v]) uxSafe[v] = pUx[v] * 0.6 + uxSafe[v] * 0.4;
+        if (!fixedY[v]) uySafe[v] = pUy[v] * 0.6 + uySafe[v] * 0.4;
+      }
+      if (minTriDet(tris, nTris, uxSafe, uySafe) <= 0) {
+        uxSafe.set(ux); uySafe.set(uy);
+      }
+    }
+
     // Scanline barycentric rasterization + sharp Catmull-Rom / Hermite resampling
     var out = new Uint8ClampedArray(dstW * dstH * 4);
     var covered = new Uint8Array(dstW * dstH);
@@ -1760,7 +1771,7 @@ function shapeAudioEnvelope(levels) { var n = levels ? levels.length : 0; var va
       }
     }
 
-    return { pixels: out, w: dstW, h: dstH, minDet: minTriDet(tris, nTris, uxSafe, uySafe), triangles: nTris };
+    return { pixels: out, w: dstW, h: dstH, minDet: minTriDet(tris, nTris, uxSafe, uySafe), triangles: nTris, mesh: { ux: uxSafe, uy: uySafe } };
   }
 
   function planHybridCarveSize(width, height, targetWidth, targetHeight, saliency64) {
@@ -1824,19 +1835,12 @@ function shapeAudioEnvelope(levels) { var n = levels ? levels.length : 0; var va
       return expandDistinctHorizontal(data, width, height, targetWidth, energyBias);
     }
 
-    // Aspect-ratio flip (e.g. 16:9 -> 9:16 without crop)
+    // Aspect-ratio flip (e.g. 16:9 -> 9:16 without crop): pure bijective conformal mesh (zero seam cuts)
     if ((targetWidth - width) * (targetHeight - height) < 0) {
       if (!rawMode && opts.hybrid !== false) {
         var sal = saliency64 || spectralResidual64(getLum(data, width, height), width, height);
-        var mid = planHybridCarveSize(width, height, targetWidth, targetHeight, sal);
-        var carved = (mid.midW === width && mid.midH === height)
-          ? { pixels: data, w: width, h: height }
-          : (energyBias
-              ? jsApplyToSize(data, width, height, mid.midW, mid.midH, energyBias)
-              : applyToSize(data, width, height, mid.midW, mid.midH, { raw: true }));
-        var postSal = spectralResidual64(getLum(carved.pixels, carved.w, carved.h), carved.w, carved.h);
-        var warped = conformalRetarget(carved.pixels, carved.w, carved.h, targetWidth, targetHeight, postSal, opts);
-        return { pixels: warped.pixels, w: warped.w, h: warped.h };
+        var warped = conformalRetarget(data, width, height, targetWidth, targetHeight, sal, opts);
+        return { pixels: warped.pixels, w: warped.w, h: warped.h, mesh: warped.mesh };
       }
       var carvedFallback;
       if (targetWidth < width) {
