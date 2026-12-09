@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "barsalitsuni2",
+  "compatibility_date": "2026-12-07",
+  "routes": [
+    { "pattern": "barsalitsuni2.pudupower.com", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "public"
+  }
+}
