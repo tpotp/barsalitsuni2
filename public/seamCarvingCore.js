@@ -1463,27 +1463,74 @@ function shapeAudioEnvelope(levels) { var n = levels ? levels.length : 0; var va
     var sxLin = dstW / srcW, syLin = dstH / srcH;
 
     var ix, iy, v;
-    for (iy = 0; iy < Gy; iy++) {
-      for (ix = 0; ix < Gx; ix++) {
-        v = iy * Gx + ix;
-        rx[v] = ix * dx;
-        ry[v] = iy * dy;
-        ux[v] = rx[v] * sxLin;
-        uy[v] = ry[v] * syLin;
-        uxSafe[v] = ux[v];
-        uySafe[v] = uy[v];
-        if (ix === 0 || ix === cellsX) { fixedX[v] = 1; fixedValX[v] = ix === 0 ? 0 : dstW; }
-        if (iy === 0 || iy === cellsY) { fixedY[v] = 1; fixedValY[v] = iy === 0 ? 0 : dstH; }
-      }
-    }
+    var salWeightScale = typeof opts.saliencyWeight === 'number' ? opts.saliencyWeight : 36.0;
+    var salGrid = saliency64 || spectralResidual64(getLum(data, srcW, srcH), srcW, srcH);
 
-    // Build oriented triangles (positive rest determinant dx * dy > 0)
+    // Panozzo (2012) Axis-Aligned 1D initialization: prevents vertical stretching of people in 16:9->9:16
+    (function initAxisAlignedMesh() {
+      var minW = Math.max(1e-6, (dstW * 0.28) / cellsX);
+      var minH = Math.max(1e-6, (dstH * 0.28) / cellsY);
+      var cols = new Float64Array(cellsX), rows = new Float64Array(cellsY);
+      var colW = new Float64Array(cellsX), rowH = new Float64Array(cellsY);
+      for (var ci = 0; ci < cellsX; ci++) {
+        var cSum = 0, cx64 = Math.min(63, Math.floor(((ci + 0.5) / cellsX) * 64));
+        for (var rj = 0; rj < 64; rj++) cSum += salGrid[rj * 64 + cx64];
+        cols[ci] = cSum / 64;
+      }
+      for (var rj2 = 0; rj2 < cellsY; rj2++) {
+        var rSum = 0, cy64 = Math.min(63, Math.floor(((rj2 + 0.5) / cellsY) * 64));
+        for (var ci2 = 0; ci2 < 64; ci2++) rSum += salGrid[cy64 * 64 + ci2];
+        rows[rj2] = rSum / 64;
+      }
+      function distribute1D(weights, out, total, minVal, towardHigh) {
+        var n = weights.length, lo = Infinity, hi = -Infinity, i;
+        for (i = 0; i < n; i++) { if (weights[i] < lo) lo = weights[i]; if (weights[i] > hi) hi = weights[i]; }
+        var featSum = 0;
+        for (i = 0; i < n; i++) {
+          var f = Math.max(0, towardHigh ? (weights[i] - lo) : (hi - weights[i]));
+          out[i] = f;
+          featSum += f;
+        }
+        var rem = total - n * minVal;
+        if (featSum <= 1e-12 || rem <= 0) {
+          for (i = 0; i < n; i++) out[i] = total / n;
+          return;
+        }
+        for (i = 0; i < n; i++) out[i] = minVal + rem * (out[i] / featSum);
+      }
+      if (sxLin < syLin) {
+        distribute1D(cols, colW, dstW, minW, true);
+        distribute1D(rows, rowH, dstH, minH, false);
+      } else if (sxLin > syLin) {
+        distribute1D(cols, colW, dstW, minW, false);
+        distribute1D(rows, rowH, dstH, minH, true);
+      } else {
+        for (var ui = 0; ui < cellsX; ui++) colW[ui] = dstW / cellsX;
+        for (var uj = 0; uj < cellsY; uj++) rowH[uj] = dstH / cellsY;
+      }
+      var xEdges = new Float64Array(Gx), yEdges = new Float64Array(Gy);
+      for (var xi = 0; xi < cellsX; xi++) xEdges[xi + 1] = xEdges[xi] + colW[xi];
+      for (var yi = 0; yi < cellsY; yi++) yEdges[yi + 1] = yEdges[yi] + rowH[yi];
+      xEdges[Gx - 1] = dstW; yEdges[Gy - 1] = dstH;
+      for (iy = 0; iy < Gy; iy++) {
+        for (ix = 0; ix < Gx; ix++) {
+          v = iy * Gx + ix;
+          rx[v] = ix * dx;
+          ry[v] = iy * dy;
+          ux[v] = xEdges[ix];
+          uy[v] = yEdges[iy];
+          uxSafe[v] = ux[v];
+          uySafe[v] = uy[v];
+          if (ix === 0 || ix === cellsX) { fixedX[v] = 1; fixedValX[v] = ix === 0 ? 0 : dstW; }
+          if (iy === 0 || iy === cellsY) { fixedY[v] = 1; fixedValY[v] = iy === 0 ? 0 : dstH; }
+        }
+      }
+    }());
+
     var tris = new Int32Array(nTris * 3);
     var triWeights = new Float64Array(nTris);
     var triSal = new Float64Array(nTris);
     var tIdx = 0;
-    var salWeightScale = typeof opts.saliencyWeight === 'number' ? opts.saliencyWeight : 14.0;
-    var salGrid = saliency64 || spectralResidual64(getLum(data, srcW, srcH), srcW, srcH);
 
     for (iy = 0; iy < cellsY; iy++) {
       for (ix = 0; ix < cellsX; ix++) {
@@ -1607,16 +1654,14 @@ function shapeAudioEnvelope(levels) { var n = levels ? levels.length : 0; var va
         var f10 = d1y * inv00 + d2y * inv10;
         var f11 = d1y * inv01 + d2y * inv11;
 
-        var aConf = 0.5 * (f00 + f11);
-        var bConf = 0.5 * (f10 - f01);
         var sal = triSal[t];
-        // Blend conformal scale toward aspect-preserving scale on high-saliency subjects
-        var sConf = aConf * (1 - 0.55 * sal) + sIsoTarget * (0.55 * sal);
-        if (sConf < sMin) sConf = sMin; else if (sConf > sMax) sConf = sMax;
-        // Heavily damp rotation so horizons remain level
-        var rConf = bConf * 0.08 * (1 - 0.6 * sal);
-
-        var s00 = sConf, s01 = -rConf, s10 = rConf, s11 = sConf;
+        // Axis-aligned Scale-and-Stretch: salient subjects stay 1:1 (sIsoTarget), background absorbs aspect flip
+        var sxBg = Math.max(sMin, Math.min(sMax, f00));
+        var syBg = Math.max(sMin, Math.min(sMax, f11));
+        var tRigid = Math.min(1, sal * 1.15);
+        var s00 = sxBg * (1 - tRigid) + sIsoTarget * tRigid;
+        var s11 = syBg * (1 - tRigid) + sIsoTarget * tRigid;
+        var s01 = 0, s10 = 0;
         var tVerts = [ta0, tb0, tc0];
         for (var ek = 0; ek < 3; ek++) {
           var pA = tVerts[ek], pB = tVerts[(ek + 1) % 3];
